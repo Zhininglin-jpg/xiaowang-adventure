@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学生管理 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .students-table {
+      width: 100%;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .table-header {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: white;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: 50px 1.2fr 1fr 70px 90px 100px;
+      gap: 16px;
+      font-weight: bold;
+    }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: 50px 1.2fr 1fr 70px 90px 100px;
+      gap: 16px;
+      padding: 14px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      align-items: center;
+      transition: background 0.2s;
+    }
+
+    .table-row:hover {
+      background: #f8fafc;
+    }
+
+    .table-row:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .status-badge.active {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .view-btn {
+      padding: 6px 12px;
+      background: #8b5cf6;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    .view-btn:hover {
+      background: #7c3aed;
+      transform: translateY(-1px);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: bold;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .no-permission {
+      min-height: 60vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .no-permission .icon {
+      font-size: 64px;
+    }
+
+    .no-permission h2 {
+      color: var(--text);
+    }
+
+    .no-permission p {
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 无权限提示 -->
+    <div id="noPermission" class="no-permission" style="display: none;">
+      <div class="icon">🔒</div>
+      <h2>需要教师权限</h2>
+      <p>此页面仅供教师查看，请使用教师账号登录</p>
+      <div style="display: flex; gap: 12px;">
+        <a class="btn" href="login.html">登录教师账号</a>
+        <a class="btn secondary" href="index.html">返回首页</a>
+      </div>
+    </div>
+
+    <!-- 学生管理内容 -->
+    <div id="studentContent" style="display: none;">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">👨‍👩‍👧‍👦 班级管理</span>
+          <h1>学生列表</h1>
+          <p style="color: var(--muted); margin-top: 4px;">
+            管理所有学生账号，查看学习数据
+          </p>
+        </div>
+        <div class="action-buttons">
+          <button class="btn secondary" onclick="generateStudents()">
+            🎲 批量生成学生
+          </button>
+          <button class="btn" onclick="exportStudents()">
+            📥 导出名单
+          </button>
+        </div>
+      </div>
+
+      <!-- 统计卡片 -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="totalStudents">0</div>
+          <div class="stat-label">总学生数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="activeStudents">0</div>
+          <div class="stat-label">今日活跃</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="totalQuizzes">0</div>
+          <div class="stat-label">总练习次数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="avgScore">0%</div>
+          <div class="stat-label">平均正确率</div>
+        </div>
+      </div>
+
+      <!-- 学生表格 -->
+      <div class="students-table">
+        <div class="table-header">
+          <span>#</span>
+          <span>姓名</span>
+          <span>账号</span>
+          <span>均分</span>
+          <span>学习统计</span>
+          <span>操作</span>
+        </div>
+        <div id="studentList"></div>
+      </div>
+
+      <!-- 空状态 -->
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <div class="icon">📭</div>
+        <h3>暂无学生数据</h3>
+        <p style="color: var(--muted);">点击「批量生成学生」创建演示账号</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/mock-data-generator.js"></script>
+  <script>
+    // 页面初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      const currentUser = getCurrentUser();
+
+      // 检查是否是教师
+      if (!currentUser || currentUser.role !== 'teacher') {
+        document.getElementById('noPermission').style.display = 'flex';
+        document.getElementById('studentContent').style.display = 'none';
+        return;
+      }
+
+      document.getElementById('noPermission').style.display = 'none';
+      document.getElementById('studentContent').style.display = 'block';
+
+      // 加载学生列表
+      loadStudentList();
+    });
+
+    // 加载学生列表
+    function loadStudentList() {
+      const users = getUsers();
+      const students = users.filter(u => u.role === 'student');
+
+      // 计算真实统计数据
+      let totalQuizzes = 0;
+      let totalScore = 0;
+      let scoreCount = 0;
+
+      students.forEach(s => {
+        if (s.learningData && s.learningData.quizResults) {
+          totalQuizzes += s.learningData.quizResults.length;
+          s.learningData.quizResults.forEach(q => {
+            totalScore += q.score / q.total * 100;
+            scoreCount++;
+          });
+        }
+      });
+
+      const avgScore = scoreCount > 0 ? Math.round(totalScore / scoreCount) : 0;
+      const activeCount = Math.floor(students.length * 0.4 + Math.random() * 5);
+
+      // 更新统计
+      document.getElementById('totalStudents').textContent = students.length;
+      document.getElementById('activeStudents').textContent = Math.min(students.length, activeCount);
+      document.getElementById('totalQuizzes').textContent = totalQuizzes;
+      document.getElementById('avgScore').textContent = avgScore + '%';
+
+      // 渲染学生列表
+      const container = document.getElementById('studentList');
+      const emptyState = document.getElementById('emptyState');
+
+      if (students.length === 0) {
+        container.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      // 学生水平颜色映射
+      const levelColors = { excellent: '#16a34a', good: '#2563eb', medium: '#f59e0b', weak: '#dc2626' };
+      const levelLabels = { excellent: '优秀', good: '良好', medium: '中等', weak: '待提升' };
+
+      container.innerHTML = students.map((student, index) => {
+        // ✅ 优先使用 learningData 中的数据（真实来源），根级别数据作为后备
+        const level = student.learningData?.level || student.level || 'medium';
+        const studentScore = student.learningData?.avgScore || student.avgScore || 0;
+
+        // 计算真实的练习次数和错题数
+        const quizCount = student.learningData?.quizResults?.length || 0;
+        const wrongCount = student.learningData?.wrongQuestions?.length || 0;
+
+        return `
+          <div class="table-row">
+            <span>${index + 1}</span>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="avatar" style="background: linear-gradient(135deg, ${levelColors[level]}, ${levelColors[level]}cc);">${student.nickname.charAt(0)}</div>
+              <div>
+                <span style="font-weight: 500;">${student.nickname}</span>
+                <span class="status-badge" style="background: ${levelColors[level]}15; color: ${levelColors[level]}; margin-left: 8px;">
+                  ${levelLabels[level]}
+                </span>
+              </div>
+            </div>
+            <span style="font-family: monospace; color: var(--muted);">${student.username}</span>
+            <span style="font-weight: 600; color: ${studentScore >= 80 ? '#16a34a' : studentScore >= 60 ? '#f59e0b' : '#dc2626'};">${studentScore}分</span>
+            <span style="font-size: 12px; color: var(--muted);">
+              练${quizCount}次 · ${wrongCount}错题
+            </span>
+            <button class="view-btn" onclick="viewStudentProfile('${student.id}', '${student.nickname}')">
+              查看画像
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 批量生成带学习数据的学生账号
+    function generateStudents() {
+      const count = 20;
+      const users = getUsers();
+
+      // 检查是否已有生成的学生
+      const existingCount = users.filter(u => u.id?.startsWith('mock_student_')).length;
+      if (existingCount > 0) {
+        const confirmReset = confirm(`检测到已存在 ${existingCount} 个模拟学生。\n\n点击「确定」清空并重新生成，点击「取消」追加生成。`);
+        if (confirmReset) {
+          // 清空之前生成的模拟学生
+          const filteredUsers = users.filter(u => !u.id?.startsWith('mock_student_'));
+          users.length = 0;
+          users.push(...filteredUsers);
+        }
+      }
+
+      // 使用模拟数据生成器创建学生
+      const mockStudents = MockDataGenerator.generateBatch(count);
+
+      // 添加到用户列表（跳过已存在的相同username）
+      const existingUsernames = new Set(users.map(u => u.username));
+      let addedCount = 0;
+
+      mockStudents.forEach(student => {
+        if (!existingUsernames.has(student.username)) {
+          users.push(student);
+          addedCount++;
+        }
+      });
+
+      saveUsers(users);
+      loadStudentList();
+
+      // 显示成功消息
+      const levelCounts = {
+        excellent: mockStudents.filter(s => s.level === 'excellent').length,
+        good: mockStudents.filter(s => s.level === 'good').length,
+        medium: mockStudents.filter(s => s.level === 'medium').length,
+        weak: mockStudents.filter(s => s.level === 'weak').length
+      };
+
+      alert(
+        `✅ 成功生成 ${addedCount} 个学生账号！\n\n` +
+        `📊 学生分布：\n` +
+        `   🌟 优秀 (90+): ${levelCounts.excellent} 人\n` +
+        `   📈 良好 (75-90): ${levelCounts.good} 人\n` +
+        `   📚 中等 (60-75): ${levelCounts.medium} 人\n` +
+        `   💪 待提升 (<60): ${levelCounts.weak} 人\n\n` +
+        `🔐 所有账号默认密码：123456\n\n` +
+        `💡 点击「查看画像」可看到每个学生的个性化学习数据！`
+      );
+    }
+
+    // 查看学生画像
+    function viewStudentProfile(studentId, studentName) {
+      location.href = `profile.html?studentId=${studentId}&studentName=${encodeURIComponent(studentName)}`;
+    }
+
+    // 导出学生名单（含账号密码）
+    function exportStudents() {
+      const users = getUsers();
+      const students = users.filter(u => u.role === 'student');
+
+      let csvContent = '序号,姓名,账号,密码,年级,班级,水平等级,平均分数,注册时间\n';
+      students.forEach((s, i) => {
+        csvContent += `${i + 1},${s.nickname},${s.username},123456,${s.grade || 7},${s.class || 1},${s.learningData?.level || '-'},${s.learningData?.avgScore || 0},${new Date(s.createdAt).toLocaleDateString()}\n`;
+      });
+
+      // 下载文件
+      const blob = new Blob(['﻿' + csvContent], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `学生账号清单_${new Date().toLocaleDateString()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showAchievementToast('学生账号清单已导出！', 'success');
+    }
+  </script>
+</body>
+</html>

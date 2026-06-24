@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container home-page">
+    <section class="home-hero-card">
+      <div class="home-logo-big">🌈</div>
+      <div>
+        <span class="eyebrow">七年级信息科技《互联网应用与创新》课后学习伙伴</span>
+        <h1>小网探险屋</h1>
+      </div>
+      <div class="home-hero-actions">
+        <a class="btn" href="learn.html">开始学习</a>
+        <a class="btn secondary" href="quiz.html">先做诊断</a>
+      </div>
+    </section>
+
+    <section class="card today-task-card" id="todayTaskCard">
+      <div class="task-header">
+        <h2>📋 今日学习任务</h2>
+        <span class="task-badge" id="taskStatus">新的一天，开始学习吧</span>
+      </div>
+      <div class="task-list" id="taskList">
+      </div>
+    </section>
+
+    <section class="card weak-reminder-card" id="weakReminderCard" style="display: none;">
+      <div class="weak-header">
+        <h2>⚠️ 需要重点复习</h2>
+        <span class="weak-badge">根据错题记录生成</span>
+      </div>
+      <div class="weak-content" id="weakContent">
+      </div>
+    </section>
+
+    <section class="home-tree-card compact-tree-card">
+      <div class="home-tree-header compact-header">
+        <h2>整本书知识框架</h2>
+        <a class="btn secondary small-btn" href="book-tree-map.html">进入知识树</a>
+      </div>
+      <div class="unit-overview-grid compact-grid" id="unitOverviewGrid">
+      </div>
+    </section>
+
+    <section class="section-title">
+      <div><h2>今日推荐学习</h2></div>
+      <a class="btn secondary" href="learn.html">查看全部学习内容</a>
+    </section>
+    <section class="grid grid-3" id="recommendList"></section>
+  </main>
+  <footer class="footer">小网探险屋 · 导学、检测、诊断、答疑形成学习闭环</footer>
+  <script src="js/common.js"></script>
+  <script src="js/data.js?v=unit-85"></script>
+  <script>
+    bootCommon('首页');
+
+    function getStudyStats() {
+      const results = Store.get('quizResults', []);
+      const learnedCards = Store.get('learnedCards', []);
+      const wrongs = Store.get('wrongQuestions', []);
+      return {
+        hasQuiz: results.length > 0,
+        hasLearned: learnedCards.length > 0,
+        hasWrong: wrongs.length > 0,
+        wrongCount: wrongs.length,
+        learnedCount: learnedCards.length,
+        quizCount: results.length
+      };
+    }
+
+    function renderTodayTasks() {
+      const stats = getStudyStats();
+      const tasks = [];
+
+      if (!stats.hasLearned) {
+        tasks.push({
+          icon: '📖',
+          title: '浏览知识点',
+          desc: '至少查看3个知识卡片',
+          done: false,
+          action: '去学习',
+          href: 'learn.html'
+        });
+      } else {
+        tasks.push({
+          icon: '✅',
+          title: '浏览知识点',
+          desc: `已浏览 ${stats.learnedCount} 个知识卡片`,
+          done: true,
+          action: '继续学习',
+          href: 'learn.html'
+        });
+      }
+
+      if (!stats.hasQuiz) {
+        tasks.push({
+          icon: '🎮',
+          title: '完成一次练习',
+          desc: '通过闯关检测掌握程度',
+          done: false,
+          action: '去闯关',
+          href: 'quiz.html'
+        });
+      } else {
+        tasks.push({
+          icon: '✅',
+          title: '完成一次练习',
+          desc: `已完成 ${stats.quizCount} 次练习`,
+          done: true,
+          action: '再练一次',
+          href: 'quiz.html'
+        });
+      }
+
+      if (stats.hasWrong) {
+        tasks.push({
+          icon: '🔄',
+          title: '复习错题',
+          desc: `你有 ${stats.wrongCount} 道错题需要复习`,
+          done: false,
+          action: '去复习',
+          href: 'profile.html'
+        });
+      } else if (stats.hasQuiz) {
+        tasks.push({
+          icon: '✅',
+          title: '复习错题',
+          desc: '暂无错题，继续保持',
+          done: true,
+          action: '查看画像',
+          href: 'profile.html'
+        });
+      } else {
+        tasks.push({
+          icon: '👤',
+          title: '查看学习画像',
+          desc: '完成练习后获取个性化诊断',
+          done: false,
+          action: '查看画像',
+          href: 'profile.html'
+        });
+      }
+
+      const taskList = document.getElementById('taskList');
+      const doneCount = tasks.filter(t => t.done).length;
+      document.getElementById('taskStatus').textContent = `已完成 ${doneCount}/${tasks.length}`;
+
+      taskList.innerHTML = tasks.map(t => `
+        <div class="task-item ${t.done ? 'done' : ''}">
+          <span class="task-icon">${t.icon}</span>
+          <div class="task-info">
+            <h4>${t.title}</h4>
+            <p>${t.desc}</p>
+          </div>
+          <a class="btn ${t.done ? 'secondary small-btn' : 'small-btn'}" href="${t.href}">${t.action}</a>
+        </div>
+      `).join('');
+    }
+
+    function renderWeakReminder() {
+      const wrongs = Store.get('wrongQuestions', []);
+      if (!wrongs.length) return;
+
+      const counts = {};
+      wrongs.forEach(item => {
+        if (!item.cardId) return;
+        counts[item.cardId] = (counts[item.cardId] || 0) + 1;
+      });
+
+      const weakCards = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([id, count]) => {
+          const card = knowledgeCards.find(c => c.id === id);
+          return card ? { ...card, wrongCount: count } : null;
+        })
+        .filter(Boolean);
+
+      if (!weakCards.length) return;
+
+      document.getElementById('weakReminderCard').style.display = 'block';
+      const weakContent = document.getElementById('weakContent');
+      weakContent.innerHTML = `
+        <p class="weak-desc">根据你的错题记录，以下知识点需要重点复习：</p>
+        <div class="weak-cards">
+          ${weakCards.map(card => `
+            <div class="weak-card-item">
+              <span class="weak-card-icon">${card.icon}</span>
+              <div class="weak-card-info">
+                <h4>${card.title}</h4>
+                <p>错误 ${card.wrongCount} 次 · ${card.bookUnit}</p>
+              </div>
+              <div class="weak-card-actions">
+                <a class="btn secondary small-btn" href="knowledge.html?card=${card.id}">看卡片</a>
+                <a class="btn small-btn" href="quiz.html?card=${card.id}">做题</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderUnitOverview() {
+      const stats = getStudyStats();
+      const unitOverviewGrid = document.getElementById('unitOverviewGrid');
+
+      unitOverviewGrid.innerHTML = unitLearningGoals.slice(0, 9).map((goal, index) => `
+        <a class="unit-overview-item" href="learn.html#unit-${index}">
+          <div class="unit-number">${index + 1}</div>
+          <div class="unit-name">${goal.unit}</div>
+          <div class="unit-count">${goal.cardIds.length} 个知识点</div>
+        </a>
+      `).join('');
+    }
+
+    const defaultRecommendIds = ['internet', 'domain'];
+    function weakRecommendIds() {
+      const counts = {};
+      Store.get('wrongQuestions', []).forEach(item => {
+        if (!item.cardId) return;
+        counts[item.cardId] = (counts[item.cardId] || 0) + 1;
+      });
+      return Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([id]) => id)
+        .filter(id => knowledgeCards.some(card => card.id === id))
+        .slice(0, 2);
+    }
+
+    const recommendIds = weakRecommendIds().length ? weakRecommendIds() : defaultRecommendIds;
+    const recommendList = document.getElementById('recommendList');
+    recommendList.innerHTML = recommendIds.map(id => {
+      const card = knowledgeCards.find(item => item.id === id);
+      const ask = `请用简单例子讲解${card.title}，并说明它在${card.bookUnit}里为什么重要`;
+      return `<article class="card compact-card recommend-card">
+        <div class="icon">${card.icon}</div>
+        <h3>${card.title}</h3>
+        <p class="small">${card.bookUnit}</p>
+        <p>${card.summary}</p>
+        <div class="recommend-actions">
+          <a class="btn secondary small-btn" href="qa.html?q=${encodeURIComponent(ask)}">问 AI 讲解</a>
+          <a class="btn secondary small-btn" href="quiz.html?card=${card.id}">做相关题</a>
+        </div>
+      </article>`;
+    }).join('');
+
+    renderTodayTasks();
+    renderWeakReminder();
+    renderUnitOverview();
+  </script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(176, 104, 42, 0.18);
+      border: 2px solid rgba(255, 183, 77, 0.4);
+      backdrop-filter: blur(12px);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .login-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--leaf-dark));
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      color: white;
+    }
+
+    .login-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #1f4a2b;
+      margin: 0 0 8px;
+    }
+
+    .login-subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid rgba(255, 183, 77, 0.3);
+      border-radius: 16px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: all .2s ease;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(255, 138, 61, 0.15);
+    }
+
+    .role-switch {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .role-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid rgba(255, 183, 77, 0.3);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all .2s ease;
+    }
+
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--accent), #3fa66b);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(63, 166, 107, 0.25);
+    }
+
+    .role-btn.admin.active {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 10px;
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px dashed rgba(255, 183, 77, 0.4);
+    }
+
+    .login-footer p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .login-footer a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .login-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .demo-hint {
+      margin-top: 20px;
+      padding: 14px;
+      background: rgba(85, 201, 167, 0.1);
+      border-radius: 14px;
+      border: 2px solid rgba(85, 201, 167, 0.2);
+    }
+
+    .demo-hint h4 {
+      margin: 0 0 8px;
+      color: #167047;
+      font-size: 14px;
+    }
+
+    .demo-hint p {
+      margin: 4px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .demo-hint code {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      color: #167047;
+    }
+
+    .error-msg {
+      color: #dc2626;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 28px 20px;
+      }
+      .login-title {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-icon">🌈</div>
+        <h1 class="login-title">欢迎回来</h1>
+        <p class="login-subtitle">登录小网探险屋，继续你的学习之旅</p>
+      </div>
+
+      <div class="role-switch">
+        <button class="role-btn active" onclick="switchRole(event, 'student')">
+          👨‍🎓 学生登录
+        </button>
+        <button class="role-btn admin" onclick="switchRole(event, 'teacher')">
+          👨‍🏫 教师登录
+        </button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">账号</label>
+          <input type="text" id="username" placeholder="请输入账号" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">密码</label>
+          <input type="password" id="password" placeholder="请输入密码" required>
+        </div>
+
+        <div id="errorMsg" class="error-msg">账号或密码错误</div>
+
+        <button type="submit" class="btn login-btn">登 录</button>
+      </form>
+
+      <div class="login-footer">
+        <p>还没有账号？<a href="register.html">立即注册</a></p>
+      </div>
+
+      <div class="demo-hint">
+        <h4>🎯 演示账号</h4>
+        <p>学生账号：<code>student</code> / 密码：<code>123456</code></p>
+        <p>教师账号：<code>teacher</code> / 密码：<code>123456</code></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    let currentRole = 'student';
+
+    function switchRole(e, role) {
+      currentRole = role;
+      document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+      e.target.classList.add('active');
+      document.querySelector('.login-title').textContent =
+        role === 'student' ? '欢迎回来' : '欢迎，老师';
+      document.querySelector('.login-subtitle').textContent =
+        role === 'student'
+          ? '登录小网探险屋，继续你的学习之旅'
+          : '登录教师看板，查看班级学情数据';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const errorMsg = document.getElementById('errorMsg');
+
+      if (!username || !password) {
+        errorMsg.textContent = '请输入账号和密码';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      let user = null;
+
+      // 计算密码哈希（与后端保持一致）
+      async function sha256(message) {
+        // 如果 crypto.subtle 不可用（file:// 协议），降级返回明文
+        if (!crypto || !crypto.subtle) {
+          console.warn('⚠️ crypto.subtle 不可用，使用明文密码');
+          return message;
+        }
+        try {
+          const msgBuffer = new TextEncoder().encode(message);
+          const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) {
+          console.warn('⚠️ SHA-256 加密失败，使用明文密码', e);
+          return message;
+        }
+      }
+      const passwordHash = await sha256(password);
+
+      // 尝试后端登录
+      const backendAvailable = await Sync.isBackendAvailable();
+      if (backendAvailable) {
+        try {
+          const response = await fetch(`${Sync.API_BASE}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            user = data.user;
+          }
+        } catch (err) {
+          console.log('后端登录失败，降级到本地验证:', err);
+        }
+      }
+
+      // 后端不可用或登录失败时，使用本地验证
+      // 兼容两种密码格式：SHA256哈希（新格式）和 明文（旧格式）
+      if (!user) {
+        const users = getUsers();
+        user = users.find(u =>
+          u.username === username &&
+          (u.password === passwordHash || u.password === password)
+        );
+      }
+
+      if (!user) {
+        errorMsg.textContent = '账号或密码错误';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      // 检查角色是否匹配
+      if (currentRole === 'teacher' && user.role !== 'teacher') {
+        errorMsg.textContent = '该账号不是教师账号';
+        errorMsg.classList.add('show');
+        return;
+      }
+      if (currentRole === 'student' && user.role !== 'student') {
+        errorMsg.textContent = '该账号不是学生账号';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      // 保存登录状态
+      setCurrentUser({
+        id: user.id,
+        username: user.username,
+        nickname: user.nickname,
+        role: user.role,
+        grade: user.grade,
+        class: user.class,
+        loginTime: new Date().toISOString()
+      });
+
+      // 显示加载状态
+      const submitBtn = document.querySelector('button[type="submit"]');
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = '正在同步数据...';
+      submitBtn.disabled = true;
+
+      // 登录成功后，从后端拉取用户数据（学生/教师都需要）
+      if (backendAvailable) {
+        await Sync.loadUserData(user.id);
+        startAutoSync();
+      }
+
+      // 跳转（支持重定向回原页面）
+      const redirectUrl = qs('redirect');
+      if (user.role === 'teacher') {
+        location.href = 'teacher.html';
+      } else if (redirectUrl) {
+        location.href = decodeURIComponent(redirectUrl);
+      } else {
+        location.href = 'index.html';
+      }
+    }
+
+    // 输入时清除错误
+    document.querySelectorAll('input').forEach(input => {
+      input.oninput = () => {
+        document.getElementById('errorMsg').classList.remove('show');
+      };
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .register-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .register-card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(176, 104, 42, 0.18);
+      border: 2px solid rgba(255, 183, 77, 0.4);
+      backdrop-filter: blur(12px);
+    }
+
+    .register-header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .register-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #ea580c);
+      margin: 0 auto 16px;
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      color: white;
+    }
+
+    .register-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #9a4d13;
+      margin: 0 0 8px;
+    }
+
+    .register-subtitle {
+      color: var(--muted);
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid rgba(255, 183, 77, 0.3);
+      border-radius: 16px;
+      font-size: 15px;
+      font-family: inherit;
+      transition: all .2s ease;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(255, 138, 61, 0.15);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .role-switch {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .role-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid rgba(255, 183, 77, 0.3);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all .2s ease;
+    }
+
+    .role-btn.active {
+      background: linear-gradient(135deg, var(--accent), #3fa66b);
+      color: white;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(63, 166, 107, 0.25);
+    }
+
+    .role-btn.admin.active {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    }
+
+    .register-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 17px;
+      font-weight: 900;
+      margin-top: 10px;
+    }
+
+    .register-footer {
+      text-align: center;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px dashed rgba(255, 183, 77, 0.4);
+    }
+
+    .register-footer p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .register-footer a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .register-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .success-msg, .error-msg {
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .success-msg.show {
+      display: block;
+      color: #167047;
+    }
+
+    .error-msg.show {
+      display: block;
+      color: #dc2626;
+    }
+
+    .teacher-hint {
+      padding: 12px;
+      background: rgba(139, 92, 246, 0.1);
+      border-radius: 12px;
+      border: 2px solid rgba(139, 92, 246, 0.2);
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #5b21b6;
+      display: none;
+    }
+
+    .teacher-hint.show {
+      display: block;
+    }
+
+    @media (max-width: 480px) {
+      .register-card {
+        padding: 28px 20px;
+      }
+      .register-title {
+        font-size: 24px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="register-page">
+    <div class="register-card">
+      <div class="register-header">
+        <div class="register-icon">✨</div>
+        <h1 class="register-title">加入小网探险屋</h1>
+        <p class="register-subtitle">创建账号，开启你的互联网学习之旅</p>
+      </div>
+
+      <div class="role-switch">
+        <button class="role-btn active" onclick="switchRole('student')">
+          👨‍🎓 我是学生
+        </button>
+        <button class="role-btn admin" onclick="switchRole('teacher')">
+          👨‍🏫 我是老师
+        </button>
+      </div>
+
+      <div id="teacherHint" class="teacher-hint">
+        💡 教师注册成功后，默认拥有班级管理、查看学情分析、导出报告等权限。
+      </div>
+
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="username">账号</label>
+            <input type="text" id="username" placeholder="设置登录账号" required>
+          </div>
+          <div class="form-group">
+            <label for="nickname">昵称</label>
+            <input type="text" id="nickname" placeholder="显示的昵称" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">密码</label>
+          <input type="password" id="password" placeholder="设置登录密码" required minlength="6">
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">确认密码</label>
+          <input type="password" id="confirmPassword" placeholder="再次输入密码" required>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="grade">年级</label>
+            <select id="grade">
+              <option value="7">七年级</option>
+              <option value="8">八年级</option>
+              <option value="9">九年级</option>
+              <option value="10">高一年级</option>
+              <option value="11">高二年级</option>
+              <option value="12">高三年级</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="classNum">班级</label>
+            <select id="classNum">
+              <option value="1">1班</option>
+              <option value="2">2班</option>
+              <option value="3">3班</option>
+              <option value="4">4班</option>
+              <option value="5">5班</option>
+              <option value="6">6班</option>
+              <option value="7">7班</option>
+              <option value="8">8班</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="successMsg" class="success-msg">注册成功！正在跳转到登录页...</div>
+        <div id="errorMsg" class="error-msg">注册失败</div>
+
+        <button type="submit" class="btn register-btn">注 册</button>
+      </form>
+
+      <div class="register-footer">
+        <p>已有账号？<a href="login.html">立即登录</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    let currentRole = 'student';
+
+    function switchRole(e, role) {
+      currentRole = role;
+      document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+      e.target.classList.add('active');
+      document.getElementById('teacherHint').classList.toggle('show', role === 'teacher');
+    }
+
+    async function sha256(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const nickname = document.getElementById('nickname').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+      const grade = document.getElementById('grade').value;
+      const classNum = document.getElementById('classNum').value;
+      const successMsg = document.getElementById('successMsg');
+      const errorMsg = document.getElementById('errorMsg');
+      const submitBtn = document.querySelector('button[type="submit"]');
+
+      successMsg.classList.remove('show');
+      errorMsg.classList.remove('show');
+
+      // 验证
+      if (username.length < 3) {
+        errorMsg.textContent = '账号至少 3 个字符';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      if (password.length < 6) {
+        errorMsg.textContent = '密码至少 6 位';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        errorMsg.textContent = '两次输入的密码不一致';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      // 显示加载状态
+      submitBtn.disabled = true;
+      submitBtn.textContent = '正在注册...';
+
+      const passwordHash = await sha256(password);
+
+      // 尝试后端注册
+      const backendAvailable = await Sync.isBackendAvailable();
+      let registerSuccess = false;
+
+      if (backendAvailable) {
+        try {
+          const response = await fetch(`${Sync.API_BASE}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username,
+              nickname,
+              password,
+              role: currentRole,
+              grade,
+              class: classNum
+            })
+          });
+
+          if (response.ok) {
+            registerSuccess = true;
+          } else {
+            const data = await response.json();
+            throw new Error(data.error || '注册失败');
+          }
+        } catch (err) {
+          console.log('后端注册失败，降级到本地:', err);
+          // 如果是账号已存在，直接报错
+          if (err.message.includes('已存在')) {
+            errorMsg.textContent = err.message;
+            errorMsg.classList.add('show');
+            submitBtn.disabled = false;
+            submitBtn.textContent = '注 册';
+            return;
+          }
+        }
+      }
+
+      // 后端不可用或注册失败时，降级到本地注册
+      if (!registerSuccess) {
+        const users = getUsers();
+        if (users.some(u => u.username === username)) {
+          errorMsg.textContent = '该账号已被注册';
+          errorMsg.classList.add('show');
+          submitBtn.disabled = false;
+          submitBtn.textContent = '注 册';
+          return;
+        }
+
+        const newUser = {
+          id: 'user_' + Date.now(),
+          username,
+          nickname,
+          password: passwordHash,
+          role: currentRole,
+          grade,
+          class: classNum,
+          createdAt: new Date().toISOString(),
+          learningData: {
+            totalQuizzes: 0,
+            correctCount: 0,
+            wrongCards: [],
+            learnedCards: [],
+            questionsAsked: 0
+          }
+        };
+
+        users.push(newUser);
+        saveUsers(users);
+      }
+
+      successMsg.classList.add('show');
+
+      // 延迟跳转到登录页
+      setTimeout(() => {
+        location.href = 'login.html';
+      }, 1500);
+    }
+  </script>
+</body>
+</html>

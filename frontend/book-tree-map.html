@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>互联网应用与创新 · 动态知识树</title>
+  <style>
+    :root {
+      --bg: #eef8f0;
+      --ink: #213124;
+      --muted: #66746a;
+      --leaf: #3fa66b;
+      --leaf-dark: #167047;
+      --trunk: #8b5a2b;
+      --branch: #a46b33;
+      --gold: #f7b733;
+      --paper: rgba(255, 255, 255, .9);
+      --shadow: 0 18px 48px rgba(38, 70, 45, .16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "LXGW WenKai", "华文楷体", "STKaiti", "KaiTi", "楷体", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(113, 190, 126, .2), transparent 28rem),
+        radial-gradient(circle at 92% 18%, rgba(97, 181, 217, .18), transparent 30rem),
+        linear-gradient(180deg, #f9fff9, var(--bg));
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .page {
+      width: min(1680px, 97vw);
+      margin: 0 auto;
+      padding: 18px 0 38px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "STXingkai", "华文行楷", "FZShuTi", "方正舒体", "LiSu", "隶书", "STKaiti", "KaiTi", "楷体", serif;
+      font-size: clamp(44px, 5.4vw, 82px);
+      font-weight: 500;
+      line-height: 1.06;
+      letter-spacing: 3px;
+      color: #1f4a2b;
+      text-shadow: 0 4px 12px rgba(41, 92, 50, .18);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: var(--leaf-dark);
+      color: white;
+      font: inherit;
+      font-family: "STKaiti", "KaiTi", "楷体", "Microsoft YaHei", sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(22, 112, 71, .22);
+    }
+
+    button.secondary {
+      background: white;
+      color: var(--leaf-dark);
+      border: 1px solid #b8e6c8;
+      box-shadow: none;
+    }
+
+    .tree-shell {
+      position: relative;
+      height: min(930px, 82vh);
+      min-height: 800px;
+      border-radius: 34px;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, .86), transparent 36rem),
+        linear-gradient(180deg, rgba(236, 253, 245, .92), rgba(218, 244, 225, .92));
+      border: 1px solid #cde7d4;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .tree-shell::before {
+      content: "";
+      position: absolute;
+      inset: auto -6% -18% -6%;
+      height: 34%;
+      background: radial-gradient(ellipse at center, rgba(86, 144, 81, .24), rgba(86, 144, 81, .08) 52%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .sky-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 0 18px rgba(255,255,255,.95);
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    @keyframes twinkle { 50% { opacity: .35; transform: scale(.75); } }
+
+    .tree-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .tree-lines path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-width: var(--w, 9);
+      stroke: var(--stroke, var(--branch));
+      opacity: var(--op, .82);
+      filter: drop-shadow(0 8px 10px rgba(91, 61, 31, .12));
+      transition: opacity .45s ease, stroke-width .45s ease;
+    }
+
+    .tree-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 3;
+      transform: translate(-50%, -50%) translate(var(--x, 0px), var(--y, 0px)) scale(var(--s, 1));
+      opacity: var(--o, 1);
+      filter: blur(var(--blur, 0));
+      transition:
+        transform .8s cubic-bezier(.2, .9, .18, 1),
+        opacity .55s ease,
+        filter .55s ease,
+        width .45s ease,
+        box-shadow .25s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tree-node.hidden-node {
+      pointer-events: none;
+      --o: 0;
+      --s: .25;
+      filter: blur(5px);
+    }
+
+    .trunk-node {
+      width: 290px;
+      min-height: 170px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 8px;
+      padding: 24px;
+      border-radius: 44% 56% 46% 54% / 54% 44% 56% 46%;
+      background: linear-gradient(145deg, #9a6a36, #7a461d 55%, #b87a3d);
+      color: white;
+      text-align: center;
+      box-shadow: 0 22px 52px rgba(95, 55, 25, .28);
+      border: 4px solid rgba(255,255,255,.42);
+    }
+
+    .trunk-node::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 82px;
+      height: 230px;
+      transform: translateX(-50%);
+      border-radius: 0 0 42px 42px;
+      background: linear-gradient(90deg, #714018, #9a642f 45%, #6e3d17);
+      z-index: -1;
+    }
+
+    .trunk-node strong {
+      font-family: "STXingkai", "华文行楷", "FZShuTi", "方正舒体", "LiSu", "隶书", "KaiTi", "楷体", serif;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: 1px;
+    }
+    .trunk-node span { font-size: 14px; line-height: 1.5; opacity: .94; }
+
+    .unit-node,
+    .lesson-node,
+    .leaf-node {
+      background: var(--paper);
+      border: 2px solid rgba(255,255,255,.88);
+      box-shadow: 0 14px 34px rgba(22, 56, 31, .14);
+    }
+
+    .unit-node {
+      width: 285px;
+      padding: 16px 17px;
+      border-radius: 28px 28px 28px 8px;
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(246,255,248,.94));
+    }
+
+    .unit-node::before {
+      content: "";
+      position: absolute;
+      inset: -8px auto auto -10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50% 4px 50% 50%;
+      background: var(--color, var(--leaf));
+      transform: rotate(-24deg);
+      opacity: .92;
+    }
+
+    .lesson-node {
+      width: 240px;
+      padding: 14px 15px;
+      border-radius: 24px 24px 8px 24px;
+      background: #ffffff;
+    }
+
+    .leaf-node {
+      width: 220px;
+      padding: 13px 15px;
+      border-radius: 50px 18px 50px 18px;
+      background: linear-gradient(135deg, #f7fff9, #e9fbe8);
+    }
+
+    .leaf-extra {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #bdd8c4;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .tree-node.active.leaf-node { width: 360px; }
+    .tree-node.active .leaf-extra { display: block; }
+    .leaf-extra b { color: #166534; }
+
+    .tree-node:hover {
+      box-shadow: 0 24px 48px rgba(22, 56, 31, .24);
+    }
+
+    .tree-node.active {
+      z-index: 10;
+      box-shadow: 0 28px 70px rgba(22, 112, 71, .30);
+    }
+
+    .node-kicker {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--color, var(--leaf));
+      color: white;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .tree-node h2,
+    .tree-node h3 {
+      margin: 0 0 6px;
+      font-family: "STKaiti", "KaiTi", "楷体", "Microsoft YaHei", sans-serif;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: .4px;
+      color: #173a22;
+    }
+
+    .tree-node h2 { font-size: 21px; }
+    .tree-node h3 { font-size: 18px; }
+
+    .tree-node p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 9px;
+    }
+
+    .chips span {
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .star {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 9px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .detail-panel { display: none; }
+
+    .breadcrumbs {
+      position: absolute;
+      left: 22px;
+      top: 18px;
+      z-index: 12;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: calc(100% - 44px);
+    }
+
+    .breadcrumbs button {
+      padding: 7px 10px;
+      background: rgba(255,255,255,.9);
+      color: var(--leaf-dark);
+      border: 1px solid #cde7d4;
+      box-shadow: none;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .topbar { grid-template-columns: 1fr; }
+      .toolbar { justify-content: flex-start; }
+      .tree-shell { height: 1050px; min-height: 1050px; }
+    }
+
+    body.embed {
+      background: transparent;
+      overflow: hidden;
+    }
+
+    body.embed .page {
+      width: 100%;
+      padding: 0;
+    }
+
+    body.embed .topbar {
+      display: none;
+    }
+
+    body.embed .tree-shell {
+      height: 760px;
+      min-height: 760px;
+      border-radius: 0;
+      border: 0;
+      box-shadow: none;
+    }
+
+  </style>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="common-nav"></div>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <h1>知识树</h1>
+      </div>
+      <div class="toolbar">
+        <button id="backBtn" class="secondary">返回</button>
+        <button id="rootBtn">总览</button>
+      </div>
+    </header>
+
+    <section class="tree-shell" id="treeShell">
+      <div class="sky-dot" style="left:8%;top:12%;animation-delay:.2s"></div>
+      <div class="sky-dot" style="left:88%;top:16%;animation-delay:1.1s"></div>
+      <div class="sky-dot" style="left:74%;top:7%;animation-delay:1.7s"></div>
+      <div class="sky-dot" style="left:18%;top:28%;animation-delay:.8s"></div>
+      <svg class="tree-lines" id="treeLines" viewBox="0 0 1600 900" preserveAspectRatio="none"></svg>
+      <div class="breadcrumbs" id="breadcrumbs"></div>
+      <div id="nodes"></div>
+    </section>
+  </main>
+
+  <script>
+    const COLORS = {
+      blue: '#2563eb', green: '#059669', orange: '#ea580c', purple: '#7c3aed', cyan: '#0891b2', red: '#dc2626', root: '#8b5a2b'
+    };
+
+    const tree = {
+      id: 'root', type: 'root', color: 'root', title: '互联网应用与创新', level: '整本书',
+      desc: '网络原理 · 网络服务 · 网页制作 · 创新应用 · 安全责任',
+      key: '整本书主线：理解网络怎样连接世界，学会用网络解决问题，同时形成安全、版权和责任意识。',
+      children: [
+        unit('u1','01','blue','探寻互联网新世界','认识互联网的发展、特征与影响','知道互联网不是单个软件，而是支撑学习、生活、产业和社会连接的重要基础设施。',['互联网发展','应用特征','社会影响'],[
+          lesson('u1l1','第1课 互联网发展靠创新','网络发展过程、历史中的创新、我国建设成就','重点看协议标准化、网络结构和基础设施升级怎样推动互联网发展。',['发展过程','协议标准','我国成就'],[
+            leaf('u1a','网络发展过程','从早期网络到互联网普及，理解网络规模扩大、服务丰富。','互联网发展由技术和应用共同推动。'),
+            leaf('u1b','历史中的创新','TCP/IP、万维网、IPv6 等都深刻影响互联网发展。','重点理解“标准”和“开放连接”为什么重要。'),
+            leaf('u1c','我国建设成就','了解我国在网络基础设施、IPv6 和互联网应用方面的发展。','把技术发展和国家信息化建设联系起来。')
+          ]),
+          lesson('u1l2','第2课 互联网应用新特征','认识开放、共享、连接、实时和智能化等应用特征','能用身边应用举例说明互联网应用的新特征。',['开放','共享','连接','智能'],[
+            leaf('u1d','开放与共享','用户可以获取、发布、协作和传播信息。','开放共享也需要规则和责任。'),
+            leaf('u1e','连接与实时','人与人、人与设备、设备与服务被网络连接起来。','理解即时通信、在线协作、移动服务背后的连接性。'),
+            leaf('u1f','智能化趋势','推荐、识别、问答、搜索等服务越来越多地使用智能技术。','智能应用方便，但答案仍要判断和核对。')
+          ]),
+          lesson('u1l3','第3课 互联网影响新体验','理解互联网对学习、生活、文化传播和行业的影响','互联网带来便利，也带来信息判断、隐私和责任问题。',['学习生活','文化传播','行业变化'],[
+            leaf('u1g','学习与生活变化','在线学习、移动支付、网络购物、出行导航改变日常生活。','能从真实场景分析互联网的作用。'),
+            leaf('u1h','文化与行业影响','互联网改变内容传播、产业服务和社会协作方式。','关注互联网怎样提高效率、扩大传播范围。'),
+            leaf('u1i','问题与责任','网络谣言、沉迷、隐私泄露等问题也随之出现。','使用互联网要有规则意识和判断能力。')
+          ])
+        ]),
+        unit('u2','02','green','直播网络我来建','理解网络通信和地址传输','能说清“输入网址后发生了什么”：域名解析成 IP，数据按协议分包传输，经过路由到达服务器。',['TCP/IP','IP地址','域名 DNS','路由'],[
+          lesson('u2l45','第4-5课 网络通信基础','学习数据传输、编码、协议和 TCP/IP 分层思想','协议是通信规则，分层让复杂通信变得有秩序。',['编码','协议','TCP/IP','分层'],[
+            leaf('u2a','数据编码与传输','文字、图片、视频都要转换成数据进行传输。','信息需要编码后才能在网络中传输。'),
+            leaf('u2b','协议','协议规定通信双方如何发送、接收和解释数据。','协议像共同遵守的交通规则。'),
+            leaf('u2c','TCP/IP 分层','应用层、传输层、网络层、网络接口层分工协作。','不必死背层名，重点理解分工协作。')
+          ]),
+          lesson('u2l67','第6-7课 IP 地址、域名与 DNS','认识 IP 地址、域名结构和域名解析过程','域名方便人记，IP 方便网络定位，DNS 负责转换。',['IP地址','域名','DNS'],[
+            leaf('u2d','IP 地址','网络中设备的地址标识，用于定位数据发送到哪里。','IP 更像网络中的门牌号。'),
+            leaf('u2e','域名','字符型网站名称，便于人记忆和访问。','域名不是网站内容本身，而是访问入口。'),
+            leaf('u2f','DNS 解析','把域名转换成 IP 地址，让浏览器找到服务器。','DNS 像网络地址簿。','例如输入 www.moe.gov.cn 时，浏览器需要先通过 DNS 找到服务器对应的 IP 地址，再继续访问网页。容易错的地方是把 DNS 当成网站内容本身，其实它主要负责地址转换。')
+          ]),
+          lesson('u2l810','第8-10课 路由与网络搭建','理解路由器、局域网、网络路径选择和路由安全问题','路由器负责转发数据，网络路径安全会影响通信安全。',['路由器','局域网','路径','安全'],[
+            leaf('u2g','路由器','连接不同网络并根据目标地址转发数据。','路由器不是简单的 Wi-Fi 名称，而是网络转发设备。'),
+            leaf('u2h','局域网','家庭、教室、办公室等较小范围内的设备连接网络。','局域网可以连接互联网，也可以独立存在。'),
+            leaf('u2i','路由安全','路由服务被破坏可能导致数据被窃听、篡改或无法到达。','网络基础设施安全关系到个人和国家信息安全。')
+          ])
+        ]),
+        unit('u3','03','orange','便捷的互联网服务','认识万维网、搜索和安全协议','区分互联网与万维网；理解 HTTPS 的安全作用边界；知道搜索服务背后有收集、索引和排序。',['万维网','HTTP/HTTPS','搜索','数据包'],[
+          lesson('u3l11','第11课 互联网服务应用广','认识文件传送、电子邮件、万维网等典型互联网服务','互联网是基础网络，万维网只是其中一种服务。',['文件传送','电子邮件','万维网'],[
+            leaf('u3a','典型服务','文件传送、电子邮件、万维网等都依托互联网运行。','不要把互联网等同于网页。'),
+            leaf('u3b','服务特点','互联网服务具有跨地域、即时性、共享性和平台化特点。','能联系生活应用举例说明。')
+          ]),
+          lesson('u3l12','第12课 万维网服务大揭秘','学习万维网资源组织方式、超链接结构和工作模式','网页通过链接组织资源，浏览器向服务器请求资源。',['网页资源','超链接','浏览器','服务器'],[
+            leaf('u3c','资源组织','网页、图片、脚本等资源通过 URL 和超链接组织起来。','URL 是资源地址，不只是域名。'),
+            leaf('u3d','工作模式','浏览器作为客户端发出请求，服务器返回网页资源。','记住“请求—响应”的基本过程。')
+          ]),
+          lesson('u3l1315','第13-15课 安全协议、搜索与实验','学习 HTTP/HTTPS、网络搜索过程、网络命令和数据包分析','HTTPS 提升传输安全，但不能替代对网站真假的判断。',['HTTP','HTTPS','搜索','网络实验'],[
+            leaf('u3e','HTTP 与 HTTPS','HTTP 规定网页请求响应，HTTPS 加入加密和身份验证。','HTTPS 更安全，但仍要防钓鱼网站。','HTTP 主要解决浏览器和服务器怎样请求、返回网页资源的问题；HTTPS 在传输过程中增加加密和证书校验。需要注意，有 HTTPS 不代表网站内容一定可信，仍要核对网址和来源。'),
+            leaf('u3f','网络搜索过程','搜索服务通常经历收集网页、建立索引、关键词匹配和排序。','搜索结果靠前不一定就最正确。'),
+            leaf('u3g','网络实验','通过命令和数据包观察网络通信过程。','实验帮助把抽象协议变得可观察。')
+          ])
+        ]),
+        unit('u4','04','purple','校园活动线上展','学习网页制作与协同发布','HTML 负责结构，CSS 负责样式；制作网站要注意路径、链接、版权、协作和发布方式。',['HTML','标签','CSS','网站发布'],[
+          lesson('u4l16','第16课 探秘网页与代码','认识网页与 HTML 代码，理解标签如何呈现网页数据','网页由代码、资源和浏览器解释共同呈现。',['网页','HTML','标签'],[
+            leaf('u4a','HTML 代码','HTML 用标签描述网页内容和结构。','HTML 主要负责结构。'),
+            leaf('u4b','标签作用','标题、段落、图片、链接等标签表达不同内容含义。','标签要正确嵌套和闭合。')
+          ]),
+          lesson('u4l1718','第17-18课 制作与美化网页','使用 HTML 编写网页，并用 CSS 设置样式和布局','HTML 搭骨架，CSS 做外观。',['网页制作','CSS','布局'],[
+            leaf('u4c','制作网页','根据需求组织标题、段落、图片和链接。','先写结构，再调整样式。'),
+            leaf('u4d','CSS 美化','设置颜色、字体、间距、边框和布局。','选择器写错会导致样式不生效。','CSS 可以统一控制网页外观，例如颜色、字体、间距、卡片、按钮和布局。学习时要把 HTML 的结构作用和 CSS 的样式作用分开，排错时优先检查选择器、文件路径和引入位置。'),
+            leaf('u4e','路径与资源','图片、样式表和页面跳转都依赖正确路径。','资源打不开时优先检查路径。')
+          ]),
+          lesson('u4l1920','第19-20课 协同制作与网站发布','学习 Markdown、多人协同、网站建设流程和发布方式','协作不是随便修改，而是有分工、版本和责任。',['Markdown','协同','发布'],[
+            leaf('u4f','多人协同','成员分工编辑、共享资料、互相反馈。','协作要有规则和版本意识。'),
+            leaf('u4g','网站建设流程','确定主题、规划结构、制作页面、测试修改、发布展示。','网站制作是完整流程，不只是写几个页面。'),
+            leaf('u4h','发布与版权','选择合适方式发布网站，并注意素材版权。','网上能下载不等于可以随便用。')
+          ])
+        ]),
+        unit('u5','05','cyan','互联网创新应用','理解在线学习、云服务和创新表达','互联网创新改变学习、生活和交流方式；使用云服务要注意备份、权限、隐私和数字形象。',['移动互联','在线学习','云存储','云计算'],[
+          lesson('u5l2122','第21-22课 移动互联与在线学习','认识移动互联发展、信息传播新特征和在线学习变化','在线学习带来便利，也需要自律和信息判断。',['移动互联','在线学习'],[
+            leaf('u5a','移动互联','手机、平板和移动网络让服务随时随地可用。','移动互联改变信息获取和服务方式。'),
+            leaf('u5b','在线学习','在线课程、学习平台和网络资源支持自主学习。','收藏资料不等于学会，还要理解和练习。')
+          ]),
+          lesson('u5l2324','第23-24课 在线生活与在线交流','认识互联网在生活服务、社交交流和数字形象中的应用','便利背后也有个人信息、数字足迹和表达责任。',['在线生活','在线交流','数字形象'],[
+            leaf('u5c','在线生活','购物、出行、医疗、政务等服务可通过网络完成。','便利服务往往需要数据支持。'),
+            leaf('u5d','数字形象','网络昵称、头像、发布内容和互动记录共同形成数字形象。','网络发言会留下痕迹。')
+          ]),
+          lesson('u5l2526','第25-26课 云服务与创意展示','理解云计算、云存储、云备份和短视频创作发布','云服务不是“天上的云”，而是远程服务器提供的存储和计算。',['云计算','云存储','短视频'],[
+            leaf('u5e','云计算','把计算任务交给网络中的服务器完成。','很多在线服务背后都有云计算。'),
+            leaf('u5f','云存储与备份','把文件保存到网络服务器，便于多设备访问和备份。','云端也要注意权限和备份。','云存储方便在不同设备上访问同一份文件，也能防止本地设备损坏导致资料丢失。但分享链接时要设置权限，重要文件最好同时有本地备份和云端备份。'),
+            leaf('u5g','创意展示','使用数字工具创作和发布短视频等作品。','创作发布要注意内容真实、版权和隐私。')
+          ])
+        ]),
+        unit('u6','06','red','共同守护互联网','建立安全、版权和责任意识','会保护自己，也尊重他人；不泄露个人信息、不侵犯版权、不传播未经证实的信息。',['个人信息','数字版权','网络谣言','网络文明'],[
+          lesson('u6l27','第27课 个人信息防泄露','学习个人信息泄露途径、强密码、验证码和防护措施','验证码、住址、电话、定位、照片都可能涉及个人信息。',['个人信息','强密码','验证码'],[
+            leaf('u6a','泄露途径','注册、登录、快递单、陌生链接、公开分享都可能泄露信息。','信息泄露不只发生在网上。'),
+            leaf('u6b','安全密码','密码应较长、复杂，不同账号不共用。','生日、手机号、123456 都不安全。'),
+            leaf('u6c','验证码与身份验证','验证码可能代表账号控制权，不能告诉别人。','验证码不是普通数字。','验证码常用于登录、支付、找回密码等关键操作。如果陌生人索要验证码，可能是在试图控制你的账号。保护验证码和保护密码一样重要。')
+          ]),
+          lesson('u6l28','第28课 数字版权要保护','理解数字作品版权和保护措施','网上能看到或下载，不代表可以随意使用。',['数字版权','合理使用'],[
+            leaf('u6d','数字作品','图片、音乐、视频、文章、网页作品等都可能受版权保护。','做作品要选择可用素材或注明来源。'),
+            leaf('u6e','版权保护','尊重原创，不盗用、不随意传播他人作品。','版权意识也是网络责任。')
+          ]),
+          lesson('u6l2930','第29-30课 网络安全与生态建设','认识自主可控、网络谣言、网络暴力和网络水军应对','判断信息要看来源、证据和时间；网络表达要真实、友善、合法。',['自主可控','网络谣言','网络暴力'],[
+            leaf('u6f','自主可控','核心技术和基础设施安全关系到国家网络安全。','把技术发展和国家安全联系起来理解。'),
+            leaf('u6g','网络谣言','未经证实的信息可能造成误解和伤害。','转发前先核对来源。'),
+            leaf('u6h','网络文明','不进行人身攻击，不曝光他人隐私，理性表达。','隔着屏幕也要承担责任。')
+          ])
+        ])
+      ]
+    };
+
+    function unit(id, num, color, title, desc, key, tags, children) { return { id, num, color, type: 'unit', title, desc, key, tags, children }; }
+    function lesson(id, title, desc, key, tags, children) { return { id, type: 'lesson', title, desc, key, tags, children }; }
+    function leaf(id, title, desc, key, extra = '') { return { id, type: 'leaf', title, desc, key, extra, tags: [] }; }
+
+    const nodes = new Map();
+    const parents = new Map();
+    function walk(node, parent = null, depth = 0, unitColor = node.color) {
+      node.parent = parent?.id || null;
+      node.depth = depth;
+      node.unitColor = node.color || unitColor;
+      nodes.set(node.id, node);
+      if (parent) parents.set(node.id, parent.id);
+      (node.children || []).forEach(child => walk(child, node, depth + 1, node.unitColor));
+    }
+    walk(tree);
+
+    const nodesBox = document.getElementById('nodes');
+    const linesSvg = document.getElementById('treeLines');
+    const breadcrumbs = document.getElementById('breadcrumbs');
+    let currentId = 'root';
+
+    const overviewPositions = {
+      root: [0, 60, 1],
+      u1: [-420, -250, .95], u2: [-500, 0, .95], u3: [-420, 250, .95],
+      u4: [420, -250, .95], u5: [500, 0, .95], u6: [420, 250, .95]
+    };
+
+    function renderAllNodes() {
+      nodesBox.innerHTML = [...nodes.values()].map(node => nodeHtml(node)).join('');
+      updateLayout();
+    }
+
+    function nodeHtml(node) {
+      const color = COLORS[node.unitColor] || COLORS.root;
+      if (node.type === 'root') {
+        return `<article class="tree-node trunk-node" data-id="${node.id}" style="--color:${color}" onclick="focusNode('${node.id}')"><strong>${node.title}</strong><span>${node.desc}</span><div class="star">⭐ ${node.key}</div></article>`;
+      }
+      const cls = node.type === 'unit' ? 'unit-node' : node.type === 'lesson' ? 'lesson-node' : 'leaf-node';
+      const kicker = node.type === 'unit' ? `${node.num} 单元` : node.type === 'lesson' ? '课程枝' : '知识叶';
+      return `<article class="tree-node ${cls}" data-id="${node.id}" style="--color:${color}" onclick="focusNode('${node.id}')">
+        <span class="node-kicker">${kicker}</span>
+        <h${node.type === 'unit' ? '2' : '3'}>${node.title}</h${node.type === 'unit' ? '2' : '3'}>
+        <p>${node.desc}</p>
+        ${node.tags?.length ? `<div class="chips">${node.tags.slice(0, 4).map(t => `<span>${t}</span>`).join('')}</div>` : ''}
+        <div class="star">⭐ ${node.key}</div>
+        ${node.type === 'leaf' ? `<div class="leaf-extra"><b>学习提示：</b>${node.extra || '把这个知识点放回上一层内容中理解，并尝试用自己的例子解释。'}</div>` : ''}
+      </article>`;
+    }
+
+    function pathTo(id) {
+      const path = [];
+      let node = nodes.get(id);
+      while (node) {
+        path.unshift(node);
+        node = node.parent ? nodes.get(node.parent) : null;
+      }
+      return path;
+    }
+
+    function isAncestor(ancestorId, id) {
+      let node = nodes.get(id);
+      while (node?.parent) {
+        if (node.parent === ancestorId) return true;
+        node = nodes.get(node.parent);
+      }
+      return false;
+    }
+
+    function relation(node, current) {
+      if (node.id === current.id) return 'current';
+      if (node.parent === current.id) return 'child';
+      if (current.parent && node.parent === current.parent) return 'sibling';
+      if (isAncestor(node.id, current.id)) return 'ancestor';
+      if (isAncestor(current.id, node.id)) return 'descendant';
+      if (node.depth === 1) return 'unitOther';
+      return 'far';
+    }
+
+    function posFor(node, current, rel) {
+      if (current.id === 'root') {
+        const p = overviewPositions[node.id];
+        if (p) return p;
+        return [0, 0, .15, 0, '5px'];
+      }
+
+      if (rel === 'current') return [0, -70, node.type === 'leaf' ? 1.55 : 1.28, 1, '0px'];
+
+      if (rel === 'child') {
+        const kids = current.children || [];
+        const i = kids.findIndex(k => k.id === node.id);
+        const total = kids.length;
+        const spread = node.type === 'leaf' ? 250 : 285;
+        const x = (i - (total - 1) / 2) * spread;
+        const y = node.type === 'leaf' ? 270 : 275;
+        return [x, y, node.type === 'leaf' ? 1 : .9, 1, '0px'];
+      }
+
+      if (rel === 'ancestor') {
+        const path = pathTo(current.id);
+        const idx = path.findIndex(p => p.id === node.id);
+        return [-610 + idx * 145, -335, node.type === 'root' ? .48 : .55, .65, '0px'];
+      }
+
+      if (rel === 'sibling') {
+        const siblings = nodes.get(current.parent)?.children || [];
+        const i = siblings.findIndex(s => s.id === node.id);
+        return [560, -285 + i * 92, .55, .42, '1px'];
+      }
+
+      if (rel === 'unitOther') {
+        const units = tree.children;
+        const i = units.findIndex(u => u.id === node.id);
+        const corner = [[-650,-315],[-700,-135],[-650,55],[650,-315],[700,-135],[650,55]][i] || [650,260];
+        return [corner[0], corner[1], .42, .26, '1.3px'];
+      }
+
+      return [0, 430, .12, 0, '5px'];
+    }
+
+    function updateLayout() {
+      const current = nodes.get(currentId);
+      document.querySelectorAll('.tree-node').forEach(el => {
+        const node = nodes.get(el.dataset.id);
+        const rel = relation(node, current);
+        const [x, y, s, o = 1, blur = '0px'] = posFor(node, current, rel);
+        el.style.setProperty('--x', `${x}px`);
+        el.style.setProperty('--y', `${y}px`);
+        el.style.setProperty('--s', s);
+        el.style.setProperty('--o', o);
+        el.style.setProperty('--blur', blur);
+        el.classList.toggle('active', rel === 'current');
+        el.classList.toggle('hidden-node', o === 0);
+      });
+      renderLines();
+      renderCrumbs(current);
+    }
+
+    function centerOf(id) {
+      const el = document.querySelector(`[data-id="${id}"]`);
+      if (!el) return [800, 450, 0];
+      const x = Number(getComputedStyle(el).getPropertyValue('--x').replace('px','')) || 0;
+      const y = Number(getComputedStyle(el).getPropertyValue('--y').replace('px','')) || 0;
+      const o = Number(getComputedStyle(el).getPropertyValue('--o')) || 0;
+      return [800 + x, 450 + y, o];
+    }
+
+    function renderLines() {
+      const paths = [];
+      nodes.forEach(node => {
+        if (!node.parent) return;
+        const [x1, y1, o1] = centerOf(node.parent);
+        const [x2, y2, o2] = centerOf(node.id);
+        if (o1 < .05 || o2 < .05) return;
+        const mx = (x1 + x2) / 2;
+        const color = node.type === 'unit' ? '#8b5a2b' : COLORS[node.unitColor] || '#7aa36c';
+        const w = node.type === 'unit' ? 14 : node.type === 'lesson' ? 7 : 4;
+        paths.push(`<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" style="--stroke:${color};--w:${w};--op:${Math.min(o1,o2) * .78}"/>`);
+      });
+      linesSvg.innerHTML = paths.join('');
+    }
+
+    function renderCrumbs(current) {
+      breadcrumbs.innerHTML = pathTo(current.id).map((node, i, arr) => `<button onclick="focusNode('${node.id}')">${node.title}${i < arr.length - 1 ? ' ›' : ''}</button>`).join('');
+    }
+
+    function focusNode(id) {
+      currentId = id;
+      updateLayout();
+    }
+
+    function back() {
+      if (currentId === 'root') return;
+      currentId = nodes.get(currentId).parent || 'root';
+      updateLayout();
+    }
+
+    document.getElementById('backBtn').onclick = back;
+    document.getElementById('rootBtn').onclick = () => focusNode('root');
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') back(); });
+    window.focusNode = focusNode;
+
+    if (new URLSearchParams(location.search).get('embed') === '1') {
+      document.body.classList.add('embed');
+    }
+    renderAllNodes();
+    window.addEventListener('resize', () => setTimeout(renderLines, 200));
+  </script>
+  <script src="js/common.js"></script>
+  <script>
+    // 注入导航栏
+    document.getElementById('common-nav').innerHTML = navHtml();
+    setActiveNav();
+  </script>
+</body>
+</html>

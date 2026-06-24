@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的足迹 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="section-title">
+      <div><h2>我的足迹</h2><p>这里记录你问过的问题、做过的练习和点亮的徽章。</p></div>
+      <button class="danger" id="clearData">清空足迹</button>
+    </section>
+    <section id="statsGrid" class="grid grid-4"></section>
+    <section class="grid grid-2 mt">
+      <div class="card"><h3>能力星盘</h3><canvas id="radar" width="420" height="360"></canvas></div>
+      <div class="card"><h3>徽章墙</h3><div id="badgeWall" class="chip-row"></div></div>
+    </section>
+    <section class="grid grid-2 mt">
+      <div class="card"><h3>学习目标自评</h3><div id="goals"></div></div>
+      <div class="card"><h3>错题本</h3><div id="wrongBook"></div></div>
+    </section>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/data.js?v=unit-85"></script>
+  <script src="js/record.js"></script>
+</body>
+</html>

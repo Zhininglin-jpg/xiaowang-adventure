@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小网助手 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container assistant-page">
+    <section class="assistant-hero card">
+      <div>
+        <span class="eyebrow">学习伙伴</span>
+        <h1>小网助手</h1>
+        <p>可以和小网讨论概念、错题、单元复习和学习计划。</p>
+      </div>
+      <div class="assistant-side">
+        <div id="discussionStats" class="assistant-stats"></div>
+        <button class="ghost danger" id="clearChat">🗑️ 清空对话</button>
+      </div>
+    </section>
+
+    <section class="chat-surface card doubao-chat">
+      <div class="prompt-strip">
+        <span class="small">可以这样问：</span>
+        <div id="faqList" class="chip-row"></div>
+      </div>
+
+      <div id="misconceptionTip" class="notice hidden"></div>
+      <div id="chatBox" class="chat-box"></div>
+      <div id="recommendBox" class="mt"></div>
+
+      <div class="recent-row">
+        <span class="small">最近提问：</span>
+        <div id="recentList" class="chip-row"></div>
+      </div>
+
+      <section class="composer-card">
+        <textarea id="questionInput" placeholder="输入你的问题，例如：DNS 和 IP 地址有什么区别？"></textarea>
+        <div class="composer-actions">
+          <span class="small">Enter 发送，Shift + Enter 换行</span>
+          <button id="sendBtn">发送</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="js/common.js"></script>
+  <script src="js/data.js?v=unit-85"></script>
+  <script src="js/qa.js?v=doubao-chat"></script>
+</body>
+</html>

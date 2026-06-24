@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学习内容 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="section-title">
+      <div><h2>学习内容</h2><p>按照六个单元学习：先看目标，再看知识卡和重难点，最后去闯关检测。</p></div>
+      <a class="btn secondary" href="book-tree-map.html">查看知识树</a>
+    </section>
+
+    <section id="unitStudyList" class="grid"></section>
+  </main>
+  <footer class="footer">学习内容 · 知识卡和重难点都服务于闯关检测</footer>
+  <script src="js/common.js"></script>
+  <script src="js/data.js?v=unit-85"></script>
+  <script>
+    bootCommon('学习内容');
+    const box = document.getElementById('unitStudyList');
+    box.innerHTML = unitLearningGoals.map(unit => {
+      const cards = unit.cardIds.map(id => knowledgeCards.find(card => card.id === id)).filter(Boolean);
+      const analysis = difficultyAnalysisData.find(item => item.unit === unit.unit);
+      const questionCount = quizData.filter(q => q.unit === unit.unit).length;
+      return `<article class="card unit-study-card">
+        <div class="section-title compact-title">
+          <div><h3>${unit.unit}</h3><p>${unit.goal}</p></div>
+          <a class="btn secondary" href="quiz.html?unit=${encodeURIComponent(unit.unit)}">本单元闯关</a>
+        </div>
+        <div class="grid grid-2 mt">
+          <div>
+            <h4>重点知识卡</h4>
+            <div class="chip-row">${cards.slice(0, 8).map(card => `<a class="chip" href="knowledge.html?card=${card.id}">${card.icon} ${card.title}</a>`).join('')}</div>
+          </div>
+          <div>
+            <h4>重难点提示</h4>
+            <p>${analysis ? analysis.title : '先查看知识卡，再完成练习检测。'}</p>
+            <p class="small">本单元练习题：${questionCount} 道</p>
+            <div class="chip-row">
+              <a class="chip" href="analysis.html">看重难点</a>
+              <a class="chip" href="qa.html?q=${encodeURIComponent('帮我复习' + unit.unit)}">问 AI 复习</a>
+            </div>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  </script>
+</body>
+</html>

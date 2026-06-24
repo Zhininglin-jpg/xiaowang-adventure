@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知识卡 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="section-title">
+      <div><h2>知识卡</h2><p>像翻小卡片一样复习，一个概念一次看懂。</p></div>
+      <button id="randomBtn" class="secondary">抽一张卡</button>
+    </section>
+    <div class="card">
+      <input id="searchInput" placeholder="搜索卡片标题或关键词，例如：HTML、IP、安全">
+      <div id="categoryTabs" class="chip-row mt"></div>
+    </div>
+    <section id="cardsGrid" class="grid grid-3 mt"></section>
+  </main>
+  <div id="modalBackdrop" class="modal-backdrop"><div class="modal" id="cardModal"></div></div>
+  <script src="js/common.js"></script>
+  <script src="js/data.js?v=unit-85"></script>
+  <script src="js/knowledge.js"></script>
+</body>
+</html>

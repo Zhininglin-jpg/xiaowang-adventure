@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>知识关系 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="section-title">
+      <div><h2>知识关系</h2><p>用关系链看清教材知识点之间的联系。</p></div>
+      <a class="btn secondary" href="analysis.html">返回重难点</a>
+    </section>
+
+    <section class="card">
+      <h3>选择关系类型</h3>
+      <div id="graphTabs" class="chip-row mt"></div>
+    </section>
+
+    <section id="graphList" class="grid mt"></section>
+
+    <section class="section-title">
+      <div><h2>概念索引</h2><p>点击概念可以打开对应知识卡。</p></div>
+    </section>
+    <section class="card"><div id="conceptIndex" class="chip-row"></div></section>
+  </main>
+  <footer class="footer">知识关系 · 把零散概念连成学习路线</footer>
+  <script src="js/common.js"></script>
+  <script src="js/data.js?v=unit-85"></script>
+  <script src="js/graph.js"></script>
+</body>
+</html>

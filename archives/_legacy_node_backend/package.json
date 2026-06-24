@@ -1,0 +1,22 @@
+{
+  "name": "xiaowang-explorer-backend",
+  "version": "1.0.0",
+  "description": "小网探险屋 - 七年级信息科技学习平台后端",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6"
+  },
+  "keywords": [
+    "education",
+    "learning",
+    "information-technology"
+  ],
+  "author": "小网探险屋团队",
+  "license": "MIT"
+}

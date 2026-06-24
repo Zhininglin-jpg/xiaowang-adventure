@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教师看板 - 小网探险屋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="container" id="teacherContent" style="display: none;">
+    <section class="section-title">
+      <div>
+        <span class="eyebrow">教学分析中心</span>
+        <h2>班级学情总览</h2>
+        <p id="teacherWelcome">欢迎，老师</p>
+      </div>
+      <div class="header-actions">
+        <a class="btn secondary" href="students.html">👨‍👩‍👧‍👦 学生管理</a>
+        <button class="btn secondary" onclick="refreshData()">🔄 刷新数据</button>
+        <button class="btn secondary" onclick="exportReport()">📊 导出报告</button>
+      </div>
+    </section>
+
+    <!-- 班级总览卡片 -->
+    <section id="classOverview" class="grid grid-4"></section>
+
+    <!-- 核心图表区域 -->
+    <section class="grid grid-2 mt">
+      <div class="card chart-card">
+        <h3>📈 单元掌握度热力图</h3>
+        <div id="unitHeatmap" class="heatmap-container"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>🎯 知识点错误 Top 10</h3>
+        <div id="wrongTopChart"></div>
+      </div>
+    </section>
+
+    <!-- 学生分层 + AI 提问统计 -->
+    <section class="grid grid-2 mt">
+      <div class="card chart-card">
+        <h3>👥 学生分层分布</h3>
+        <div id="studentDistribution"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>💬 AI 高频问题词云</h3>
+        <div id="aiQuestionCloud" class="word-cloud-container"></div>
+      </div>
+    </section>
+
+    <!-- 学情趋势 + 教学建议 -->
+    <section class="grid grid-2 mt">
+      <div class="card chart-card">
+        <h3>📊 学习趋势</h3>
+        <div id="learningTrend" class="line-chart-container"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>💡 教学建议</h3>
+        <div id="teachingAdvice"></div>
+      </div>
+    </section>
+
+    <!-- 学生列表 -->
+    <section class="card mt">
+      <h3>📋 学生个体学情</h3>
+      <div class="student-table-header">
+        <span>学生</span>
+        <span>掌握度</span>
+        <span>做题数</span>
+        <span>错题数</span>
+        <span>AI 提问</span>
+        <span>最近活跃</span>
+        <span>状态</span>
+      </div>
+      <div id="studentList" class="student-list"></div>
+    </section>
+
+    <footer class="footer mt">
+      <p>小网探险屋 · 让教学更有针对性，让学习更有方向</p>
+    </footer>
+  </main>
+
+  <!-- 未登录提示 -->
+  <div id="noPermission" class="no-permission-box" style="display: none; min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+    <div class="card" style="text-align: center; max-width: 480px; padding: 50px 40px;">
+      <div style="font-size: 64px; margin-bottom: 20px;">🔒</div>
+      <h2 style="margin: 0 0 12px; color: #1f4a2b;">需要教师权限</h2>
+      <p style="margin: 0 0 24px; color: var(--muted);">教师看板仅供教师账号访问，请切换为教师账号登录。</p>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <a class="btn" href="login.html">登录教师账号</a>
+        <a class="btn secondary" href="index.html">返回首页</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/data.js?v=unit-85"></script>
+  <script>
+    // 登录检查
+    (function() {
+      const currentUser = getCurrentUser();
+      if (!currentUser || currentUser.role !== 'teacher') {
+        document.getElementById('teacherContent').style.display = 'none';
+        document.getElementById('noPermission').style.display = 'flex';
+        return;
+      }
+
+      // 显示欢迎信息
+      document.getElementById('teacherWelcome').textContent =
+        `${currentUser.nickname}老师，您好！这是您的班级学情分析数据`;
+      document.getElementById('teacherContent').style.display = 'block';
+    })();
+  </script>
+  <script src="js/teacher.js"></script>
+</body>
+</html>

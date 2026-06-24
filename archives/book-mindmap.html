@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>互联网应用与创新 · 整本书思维导图</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --paper: #ffffff;
+      --ink: #162033;
+      --muted: #64748b;
+      --line: #a8b8d0;
+      --blue: #2563eb;
+      --green: #059669;
+      --orange: #ea580c;
+      --purple: #7c3aed;
+      --cyan: #0891b2;
+      --red: #dc2626;
+      --yellow: #f59e0b;
+      --shadow: 0 18px 46px rgba(22, 32, 51, .13);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(37, 99, 235, .15), transparent 30rem),
+        radial-gradient(circle at 95% 12%, rgba(5, 150, 105, .12), transparent 30rem),
+        linear-gradient(180deg, #f8fbff, var(--bg));
+    }
+
+    .page {
+      width: min(1680px, 96vw);
+      margin: 0 auto;
+      padding: 24px 0 46px;
+    }
+
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 22px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    h1 {
+      margin: 10px 0 8px;
+      font-size: clamp(34px, 4.2vw, 62px);
+      line-height: 1.05;
+      letter-spacing: -1px;
+    }
+
+    .intro {
+      max-width: 1020px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 15px;
+      background: #1d4ed8;
+      color: white;
+      font: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(29, 78, 216, .22);
+    }
+
+    button.secondary {
+      background: white;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      box-shadow: none;
+    }
+
+    .hint {
+      margin: 14px 0 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hint span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .76);
+      border: 1px solid #dbe4f0;
+    }
+
+    .stage {
+      position: relative;
+      border-radius: 34px;
+      background: rgba(255, 255, 255, .9);
+      border: 1px solid #e3ebf6;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .view {
+      min-height: 980px;
+      padding: 28px;
+    }
+
+    .view.hidden { display: none; }
+
+    /* Overview: XMind-like horizontal map */
+    .overview-map {
+      position: relative;
+      min-height: 930px;
+    }
+
+    .connector {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .connector path {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 3.2;
+      stroke-linecap: round;
+    }
+
+    .node {
+      position: relative;
+      border: 2px solid transparent;
+      background: var(--paper);
+      box-shadow: 0 12px 28px rgba(22, 32, 51, .09);
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .node:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 18px 40px rgba(22, 32, 51, .15);
+    }
+
+    .center-topic {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 310px;
+      min-height: 190px;
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 10px;
+      padding: 26px;
+      border-radius: 34px;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb 48%, #06b6d4);
+      color: white;
+      text-align: center;
+      box-shadow: 0 28px 70px rgba(37, 99, 235, .32);
+      z-index: 3;
+    }
+
+    .center-topic strong { font-size: 30px; line-height: 1.2; }
+    .center-topic span { font-size: 14px; line-height: 1.55; opacity: .92; }
+
+    .unit-node {
+      position: absolute;
+      width: min(415px, 30vw);
+      border-radius: 24px;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .unit-node.left { left: 18px; }
+    .unit-node.right { right: 18px; }
+    .unit-node.u1 { top: 18px; }
+    .unit-node.u2 { top: 330px; }
+    .unit-node.u3 { top: 642px; }
+    .unit-node.u4 { top: 18px; }
+    .unit-node.u5 { top: 330px; }
+    .unit-node.u6 { top: 642px; }
+
+    .unit-title {
+      padding: 15px 17px;
+      color: white;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .unit-title b {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.22);
+      flex: 0 0 auto;
+    }
+
+    .unit-title h2 { margin: 0; font-size: 20px; }
+    .unit-title p { margin: 3px 0 0; opacity: .92; font-size: 13px; }
+
+    .unit-body { padding: 14px 16px 16px; }
+
+    .mini-lessons {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .mini-lesson {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr);
+      gap: 8px;
+      padding: 8px 9px;
+      border-radius: 13px;
+      background: #f8fafc;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #344054;
+    }
+
+    .mini-lesson em {
+      font-style: normal;
+      font-weight: 900;
+      color: #475467;
+      white-space: nowrap;
+    }
+
+    .key-line {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+    }
+
+    .key-line span, .focus-chip {
+      display: inline-flex;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .important {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .blue .unit-title, .blue .focus-head { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .green .unit-title, .green .focus-head { background: linear-gradient(135deg, #047857, #10b981); }
+    .orange .unit-title, .orange .focus-head { background: linear-gradient(135deg, #c2410c, #f97316); }
+    .purple .unit-title, .purple .focus-head { background: linear-gradient(135deg, #6d28d9, #a855f7); }
+    .cyan .unit-title, .cyan .focus-head { background: linear-gradient(135deg, #0e7490, #06b6d4); }
+    .red .unit-title, .red .focus-head { background: linear-gradient(135deg, #b91c1c, #ef4444); }
+    .root-color .focus-head { background: linear-gradient(135deg, #1d4ed8, #06b6d4); }
+
+    /* Focus mode */
+    .focus-view {
+      min-height: 760px;
+      background:
+        linear-gradient(90deg, rgba(226, 232, 240, .6) 1px, transparent 1px),
+        linear-gradient(rgba(226, 232, 240, .6) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .breadcrumb button {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: white;
+      border: 1px solid #dbe4f0;
+      color: #1d4ed8;
+      box-shadow: none;
+      font-size: 13px;
+    }
+
+    .focus-layout {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(320px, .55fr) minmax(0, 1fr);
+      gap: 46px;
+      align-items: start;
+    }
+
+    .focus-line {
+      position: absolute;
+      left: calc(36% + 30px);
+      top: 120px;
+      width: 72px;
+      height: calc(100% - 180px);
+      border-top: 4px solid var(--line);
+      border-right: 4px solid var(--line);
+      border-bottom: 4px solid var(--line);
+      border-radius: 0 36px 36px 0;
+      opacity: .75;
+      pointer-events: none;
+    }
+
+    .focus-card {
+      border-radius: 30px;
+      background: white;
+      box-shadow: 0 24px 60px rgba(22, 32, 51, .16);
+      overflow: hidden;
+      border: 2px solid #e3ebf6;
+    }
+
+    .focus-head {
+      color: white;
+      padding: 24px 26px;
+    }
+
+    .focus-head .level {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.2);
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .focus-head h2 { margin: 0; font-size: 34px; line-height: 1.18; }
+    .focus-head p { margin: 10px 0 0; opacity: .92; line-height: 1.65; }
+
+    .focus-body { padding: 22px 26px 26px; }
+    .focus-body h3 { margin: 0 0 10px; font-size: 17px; }
+
+    .focus-detail {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .children-title {
+      margin: 4px 0 14px;
+      font-size: 22px;
+    }
+
+    .child-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .child-node {
+      border-radius: 20px;
+      padding: 16px 17px;
+      background: white;
+      border: 2px solid #e3ebf6;
+      box-shadow: 0 10px 26px rgba(22, 32, 51, .08);
+      cursor: pointer;
+      transition: .18s ease;
+    }
+
+    .child-node:hover {
+      transform: translateY(-3px);
+      border-color: #93c5fd;
+      box-shadow: 0 16px 36px rgba(37, 99, 235, .14);
+    }
+
+    .child-node h3 {
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 18px;
+    }
+
+    .child-node p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .leaf-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .leaf-list li {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1px solid #e3ebf6;
+      line-height: 1.7;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .legend-card {
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid #e3ebf6;
+      line-height: 1.7;
+    }
+
+    .legend-card strong { display: block; margin-bottom: 3px; }
+    .legend-card span { color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 1180px) {
+      .top, .focus-layout { grid-template-columns: 1fr; }
+      .view { min-height: auto; }
+      .overview-map { min-height: auto; display: grid; gap: 14px; }
+      .connector, .focus-line { display: none; }
+      .center-topic, .unit-node { position: static; transform: none; width: 100%; }
+      .center-topic { min-height: auto; }
+      .child-grid, .legend { grid-template-columns: 1fr; }
+      .toolbar { justify-content: flex-start; }
+    }
+
+    @page { size: A3 landscape; margin: 10mm; }
+
+    @media print {
+      body { background: white; }
+      .page { width: 100%; padding: 0; }
+      .toolbar, .hint, .breadcrumb, .focus-view { display: none !important; }
+      .overview-view { display: block !important; min-height: auto; padding: 0; }
+      .stage { box-shadow: none; border: 0; overflow: visible; }
+      .overview-map { min-height: 930px; page-break-inside: avoid; }
+      .unit-node { break-inside: avoid; }
+      .legend { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <div>
+        <span class="tag">整本书知识总览 · 可点击动态导图</span>
+        <h1>《互联网应用与创新》思维导图</h1>
+        <p class="intro">参考义务教育信息科技七年级全一册“互联网应用与创新”模块的知识内容整理，只保留学生需要理解和掌握的知识主线。点击任意节点可放大查看下一层内容，适合课堂展示、截图和横向打印。</p>
+      </div>
+      <div class="toolbar">
+        <button id="backBtn" class="secondary">返回上一级</button>
+        <button id="overviewBtn">回到总图</button>
+        <button class="secondary" onclick="window.print()">打印 / 保存PDF</button>
+      </div>
+    </header>
+
+    <div class="hint">
+      <span>🖱️ 点击节点：放大并展开下一阶段</span>
+      <span>↩ 返回：用上方按钮或按 Esc</span>
+      <span>⭐ 黄色区域：重点内容</span>
+      <span>🖨️ 打印建议：横向 A3，保存 PDF 或截图提交</span>
+    </div>
+
+    <section class="stage">
+      <section id="overviewView" class="view overview-view">
+        <div class="overview-map" id="overviewMap"></div>
+        <div class="legend">
+          <div class="legend-card"><strong>网络原理</strong><span>互联网、协议、地址、路由、万维网是理解整本书的底层主线。</span></div>
+          <div class="legend-card"><strong>数字技能</strong><span>搜索、网页制作、协同编辑、发布作品，是需要动手实践的部分。</span></div>
+          <div class="legend-card"><strong>创新应用</strong><span>在线学习、移动互联、云服务、人工智能体现互联网带来的新变化。</span></div>
+          <div class="legend-card"><strong>安全责任</strong><span>个人信息、版权、网络文明和自主可控，是使用互联网必须遵守的底线。</span></div>
+        </div>
+      </section>
+
+      <section id="focusView" class="view focus-view hidden">
+        <div id="breadcrumb" class="breadcrumb"></div>
+        <div class="focus-layout">
+          <div class="focus-line"></div>
+          <article id="focusCard" class="focus-card"></article>
+          <section>
+            <h2 id="childrenTitle" class="children-title"></h2>
+            <div id="childrenBox" class="child-grid"></div>
+          </section>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const DATA = {
+      id: 'root',
+      title: '互联网应用与创新',
+      level: '整本书主题',
+      color: 'root-color',
+      desc: '围绕互联网的运行原理、典型服务、网页制作、创新应用和安全责任展开。',
+      key: '整本书要形成一条主线：理解网络如何连接世界，学会使用网络工具解决问题，同时具备安全、版权和责任意识。',
+      tags: ['网络原理', '数字技能', '创新应用', '安全责任'],
+      children: [
+        {
+          id: 'u1', num: '01', color: 'blue', side: 'left', pos: 'u1',
+          title: '探寻互联网新世界', level: '第一单元',
+          desc: '认识互联网的发展过程、应用特征，以及它对生活、文化和行业的影响。',
+          key: '知道互联网不是某一个软件，而是连接人、信息、服务和产业的重要基础设施。',
+          tags: ['互联网发展', '创新', '应用特征', '社会影响'],
+          children: [
+            { id: 'u1l1', title: '第1课 互联网发展靠创新', level: '课程节点', desc: '了解网络发展过程、历史中的创新和我国互联网建设成就。', key: '重点看“创新”：协议标准化、网络结构、基础设施升级推动互联网发展。', tags: ['发展过程', '协议标准', '我国成就'], children: [
+              { id: 'u1l1a', title: '网络发展过程', level: '知识点', desc: '从早期网络到互联网普及，理解网络规模不断扩大、服务不断丰富。', key: '能说出互联网发展不是一蹴而就，而是由技术和应用共同推动。' },
+              { id: 'u1l1b', title: '历史中的创新', level: '知识点', desc: 'TCP/IP、万维网、IPv6 等都是影响互联网发展的重要创新。', key: '重点理解“标准”和“开放连接”为什么重要。' },
+              { id: 'u1l1c', title: '我国建设成就', level: '知识点', desc: '了解我国在网络基础设施、IPv6、互联网应用等方面的发展。', key: '把技术发展和国家信息化建设联系起来理解。' }
+            ]},
+            { id: 'u1l2', title: '第2课 互联网应用新特征', level: '课程节点', desc: '认识互联网应用的开放、共享、连接、实时和智能化特征。', key: '重点不是背概念，而是能用身边应用举例说明互联网应用的新特征。', tags: ['开放', '共享', '连接', '智能'], children: [
+              { id: 'u1l2a', title: '开放与共享', level: '知识点', desc: '用户可以获取、发布、协作和传播信息。', key: '注意开放共享也需要规则和责任。' },
+              { id: 'u1l2b', title: '连接与实时', level: '知识点', desc: '人与人、人与设备、设备与服务被网络连接起来。', key: '理解即时通信、在线协作、移动服务背后的连接性。' },
+              { id: 'u1l2c', title: '智能化趋势', level: '知识点', desc: '推荐、识别、问答、搜索等服务越来越多地使用智能技术。', key: '智能应用方便但需要判断和核对。' }
+            ]},
+            { id: 'u1l3', title: '第3课 互联网影响新体验', level: '课程节点', desc: '理解互联网对学习、生活、文化传播和各行业的影响。', key: '重点理解互联网既带来便利，也带来信息判断、隐私和责任问题。', tags: ['学习生活', '文化传播', '行业变化'], children: [
+              { id: 'u1l3a', title: '学习与生活变化', level: '知识点', desc: '在线学习、移动支付、网络购物、出行导航等改变日常生活。', key: '能从生活场景分析互联网的作用。' },
+              { id: 'u1l3b', title: '文化与行业影响', level: '知识点', desc: '互联网改变内容传播、产业服务和社会协作方式。', key: '关注互联网怎样提高效率、扩大传播范围。' },
+              { id: 'u1l3c', title: '问题与责任', level: '知识点', desc: '网络谣言、沉迷、隐私泄露等问题也随之出现。', key: '使用互联网要有规则意识和判断能力。' }
+            ]}
+          ]
+        },
+        {
+          id: 'u2', num: '02', color: 'green', side: 'left', pos: 'u2',
+          title: '直播网络我来建', level: '第二单元',
+          desc: '理解网络通信、编码、协议、IP、域名、DNS、路由和网络搭建。',
+          key: '能说清“输入网址后发生了什么”：域名解析成 IP，数据按照协议分包传输，经过路由到达服务器。',
+          tags: ['TCP/IP', 'IP地址', '域名', 'DNS', '路由'],
+          children: [
+            { id: 'u2l45', title: '第4-5课 网络通信基础', level: '课程节点', desc: '学习数据传输、编码、协议和 TCP/IP 分层思想。', key: '重点理解协议是通信规则，分层让复杂通信变得有秩序。', tags: ['编码', '协议', 'TCP/IP', '分层'], children: [
+              { id: 'u2l45a', title: '数据编码与传输', level: '知识点', desc: '网络中的文字、图片、视频都要转换成数据进行传输。', key: '理解“信息需要编码后才能传输”。' },
+              { id: 'u2l45b', title: '协议', level: '知识点', desc: '协议规定通信双方如何发送、接收和解释数据。', key: '协议像共同遵守的交通规则。' },
+              { id: 'u2l45c', title: 'TCP/IP 分层', level: '知识点', desc: '应用层、传输层、网络层、网络接口层分别承担不同任务。', key: '不必死背层名，重点理解分工协作。' }
+            ]},
+            { id: 'u2l67', title: '第6-7课 IP 地址、域名与 DNS', level: '课程节点', desc: '认识 IP 地址、域名结构和域名解析过程。', key: '重点区分：域名方便人记，IP 地址方便网络定位，DNS 负责转换。', tags: ['IP地址', '域名', 'DNS'], children: [
+              { id: 'u2l67a', title: 'IP 地址', level: '知识点', desc: '网络中设备的地址标识，用于定位数据发送到哪里。', key: 'IP 更像网络中的门牌号。' },
+              { id: 'u2l67b', title: '域名', level: '知识点', desc: '字符型网站名称，便于人记忆和访问。', key: '域名不是网站内容本身，而是访问入口。' },
+              { id: 'u2l67c', title: 'DNS 解析', level: '知识点', desc: '把域名转换成 IP 地址，让浏览器找到服务器。', key: 'DNS 像网络地址簿。' }
+            ]},
+            { id: 'u2l810', title: '第8-10课 路由与网络搭建', level: '课程节点', desc: '理解路由器、局域网、网络路径选择和路由安全问题。', key: '重点理解路由器负责转发数据，网络路径安全会影响通信安全。', tags: ['路由器', '局域网', '路径', '安全'], children: [
+              { id: 'u2l810a', title: '路由器', level: '知识点', desc: '连接不同网络并根据目标地址转发数据。', key: '路由器不是简单的 Wi-Fi 名称，而是网络转发设备。' },
+              { id: 'u2l810b', title: '局域网', level: '知识点', desc: '家庭、教室、办公室等较小范围内的设备连接网络。', key: '局域网可以连接互联网，也可以独立存在。' },
+              { id: 'u2l810c', title: '路由安全', level: '知识点', desc: '路由服务被破坏可能导致数据被窃听、篡改或无法到达。', key: '网络基础设施安全关系到个人和国家信息安全。' }
+            ]}
+          ]
+        },
+        {
+          id: 'u3', num: '03', color: 'orange', side: 'left', pos: 'u3',
+          title: '便捷的互联网服务', level: '第三单元',
+          desc: '认识互联网典型服务、万维网工作模式、HTTP/HTTPS、搜索和网络实验。',
+          key: '重点区分互联网与万维网；理解 HTTPS 的安全作用边界；知道搜索服务背后有信息收集、索引和排序。',
+          tags: ['万维网', 'HTTP/HTTPS', '搜索', '数据包'],
+          children: [
+            { id: 'u3l11', title: '第11课 互联网服务应用广', level: '课程节点', desc: '认识文件传送、电子邮件、万维网等典型互联网服务。', key: '重点理解互联网是基础网络，万维网只是其中一种服务。', tags: ['文件传送', '电子邮件', '万维网'], children: [
+              { id: 'u3l11a', title: '典型服务', level: '知识点', desc: '文件传送、电子邮件、万维网等都依托互联网运行。', key: '不要把互联网等同于网页。' },
+              { id: 'u3l11b', title: '服务特点', level: '知识点', desc: '互联网服务具有跨地域、即时性、共享性和平台化特点。', key: '能联系生活应用举例说明。' }
+            ]},
+            { id: 'u3l12', title: '第12课 万维网服务大揭秘', level: '课程节点', desc: '学习万维网资源组织方式、超链接结构和工作模式。', key: '重点理解网页通过链接组织资源，浏览器向服务器请求资源。', tags: ['网页资源', '超链接', '浏览器', '服务器'], children: [
+              { id: 'u3l12a', title: '资源组织', level: '知识点', desc: '网页、图片、脚本等资源通过 URL 和超链接组织起来。', key: 'URL 是资源地址，不只是域名。' },
+              { id: 'u3l12b', title: '工作模式', level: '知识点', desc: '浏览器作为客户端发出请求，服务器返回网页资源。', key: '记住“请求—响应”的基本过程。' }
+            ]},
+            { id: 'u3l1315', title: '第13-15课 安全协议、搜索与实验', level: '课程节点', desc: '学习 HTTP/HTTPS、网络搜索过程、网络命令和数据包分析。', key: '重点理解 HTTPS 提升传输安全，但不能替代对网站真假的判断。', tags: ['HTTP', 'HTTPS', '搜索', '网络实验'], children: [
+              { id: 'u3l1315a', title: 'HTTP 与 HTTPS', level: '知识点', desc: 'HTTP 规定网页请求响应，HTTPS 在此基础上加入加密和身份验证。', key: '看到 HTTPS 更安全，但仍要防钓鱼网站。' },
+              { id: 'u3l1315b', title: '网络搜索过程', level: '知识点', desc: '搜索服务通常经历收集网页、建立索引、关键词匹配和排序。', key: '搜索结果靠前不一定就最正确。' },
+              { id: 'u3l1315c', title: '网络实验', level: '知识点', desc: '通过命令和数据包观察网络通信过程。', key: '实验帮助把抽象协议变得可观察。' }
+            ]}
+          ]
+        },
+        {
+          id: 'u4', num: '04', color: 'purple', side: 'right', pos: 'u4',
+          title: '校园活动线上展', level: '第四单元',
+          desc: '学习网页代码、HTML 标签、CSS 美化、协同制作和网站发布。',
+          key: 'HTML 负责结构，CSS 负责样式；制作网站要注意路径、链接、版权、协作和发布方式。',
+          tags: ['HTML', '标签', 'CSS', '协同制作', '网站发布'],
+          children: [
+            { id: 'u4l16', title: '第16课 探秘网页与代码', level: '课程节点', desc: '认识网页与 HTML 代码，理解标签如何呈现网页数据。', key: '重点理解网页不是图片，而是由代码、资源和浏览器解释共同呈现。', tags: ['网页', 'HTML', '标签'], children: [
+              { id: 'u4l16a', title: 'HTML 代码', level: '知识点', desc: 'HTML 用标签描述网页内容和结构。', key: 'HTML 主要负责结构。' },
+              { id: 'u4l16b', title: '标签作用', level: '知识点', desc: '标题、段落、图片、链接等标签表达不同内容含义。', key: '标签要正确嵌套和闭合。' }
+            ]},
+            { id: 'u4l1718', title: '第17-18课 制作与美化网页', level: '课程节点', desc: '使用 HTML 编写网页，并用 CSS 设置样式和布局。', key: '重点区分结构和样式：HTML 搭骨架，CSS 做外观。', tags: ['网页制作', 'CSS', '布局'], children: [
+              { id: 'u4l1718a', title: '制作网页', level: '知识点', desc: '根据需求组织标题、段落、图片和链接。', key: '先写结构，再调整样式。' },
+              { id: 'u4l1718b', title: 'CSS 美化', level: '知识点', desc: '设置颜色、字体、间距、边框和布局。', key: '选择器写错会导致样式不生效。' },
+              { id: 'u4l1718c', title: '路径与资源', level: '知识点', desc: '图片、样式表和页面跳转都依赖正确路径。', key: '资源打不开时优先检查路径。' }
+            ]},
+            { id: 'u4l1920', title: '第19-20课 协同制作与网站发布', level: '课程节点', desc: '学习 Markdown、多人协同、网站建设流程和发布方式。', key: '重点理解协作不是随便修改，而是有分工、版本和责任。', tags: ['Markdown', '协同', '网站流程', '发布'], children: [
+              { id: 'u4l1920a', title: '多人协同', level: '知识点', desc: '成员分工编辑、共享资料、互相反馈。', key: '协作要有规则和版本意识。' },
+              { id: 'u4l1920b', title: '网站建设流程', level: '知识点', desc: '确定主题、规划结构、制作页面、测试修改、发布展示。', key: '网站制作是完整流程，不只是写几个页面。' },
+              { id: 'u4l1920c', title: '发布与版权', level: '知识点', desc: '选择合适方式发布网站，并注意素材版权。', key: '网上能下载不等于可以随便用。' }
+            ]}
+          ]
+        },
+        {
+          id: 'u5', num: '05', color: 'cyan', side: 'right', pos: 'u5',
+          title: '互联网创新应用', level: '第五单元',
+          desc: '理解移动互联、在线学习、在线生活、在线交流、云服务和创意表达。',
+          key: '互联网创新改变学习、生活和交流方式；使用云服务要注意备份、权限、隐私和数字形象。',
+          tags: ['移动互联', '在线学习', '云存储', '云计算', '数字形象'],
+          children: [
+            { id: 'u5l2122', title: '第21-22课 移动互联与在线学习', level: '课程节点', desc: '认识移动互联发展、信息传播新特征和在线学习变化。', key: '重点理解在线学习带来便利，也需要自律和信息判断。', tags: ['移动互联', '信息传播', '在线学习'], children: [
+              { id: 'u5l2122a', title: '移动互联', level: '知识点', desc: '手机、平板和移动网络让服务随时随地可用。', key: '移动互联改变信息获取和服务方式。' },
+              { id: 'u5l2122b', title: '在线学习', level: '知识点', desc: '在线课程、学习平台和网络资源支持自主学习。', key: '收藏资料不等于学会，还要理解和练习。' }
+            ]},
+            { id: 'u5l2324', title: '第23-24课 在线生活与在线交流', level: '课程节点', desc: '认识互联网在生活服务、社交交流和数字形象中的应用。', key: '重点理解便利背后的个人信息、数字足迹和表达责任。', tags: ['在线生活', '在线交流', '数字形象'], children: [
+              { id: 'u5l2324a', title: '在线生活', level: '知识点', desc: '购物、出行、医疗、政务等服务可通过网络完成。', key: '便利服务往往需要数据支持。' },
+              { id: 'u5l2324b', title: '数字形象', level: '知识点', desc: '网络昵称、头像、发布内容和互动记录共同形成数字形象。', key: '网络发言会留下痕迹。' }
+            ]},
+            { id: 'u5l2526', title: '第25-26课 云服务与创意展示', level: '课程节点', desc: '理解云计算、云存储、云备份和短视频创作发布。', key: '重点理解云服务不是“天上的云”，而是远程服务器提供的存储和计算。', tags: ['云计算', '云存储', '云备份', '短视频'], children: [
+              { id: 'u5l2526a', title: '云计算', level: '知识点', desc: '把计算任务交给网络中的服务器完成。', key: '很多在线服务背后都有云计算。' },
+              { id: 'u5l2526b', title: '云存储与备份', level: '知识点', desc: '把文件保存到网络服务器，便于多设备访问和备份。', key: '云端也要注意权限和备份。' },
+              { id: 'u5l2526c', title: '创意展示', level: '知识点', desc: '使用数字工具创作和发布短视频等作品。', key: '创作发布要注意内容真实、版权和隐私。' }
+            ]}
+          ]
+        },
+        {
+          id: 'u6', num: '06', color: 'red', side: 'right', pos: 'u6',
+          title: '共同守护互联网', level: '第六单元',
+          desc: '建立个人信息保护、数字版权、网络安全、自主可控和网络生态责任意识。',
+          key: '会保护自己，也尊重他人；不泄露个人信息、不侵犯版权、不传播未经证实的信息。',
+          tags: ['个人信息', '数字版权', '网络谣言', '网络暴力', '自主可控'],
+          children: [
+            { id: 'u6l27', title: '第27课 个人信息防泄露', level: '课程节点', desc: '学习个人信息泄露途径、强密码、验证码和防护措施。', key: '重点：验证码、住址、电话、定位、照片都可能涉及个人信息。', tags: ['个人信息', '强密码', '验证码', '身份验证'], children: [
+              { id: 'u6l27a', title: '泄露途径', level: '知识点', desc: '注册、登录、快递单、陌生链接、公开分享都可能泄露信息。', key: '信息泄露不只发生在网上。' },
+              { id: 'u6l27b', title: '安全密码', level: '知识点', desc: '密码应较长、复杂，不同账号不共用。', key: '生日、手机号、123456 都不安全。' },
+              { id: 'u6l27c', title: '验证码与身份验证', level: '知识点', desc: '验证码可能代表账号控制权，不能告诉别人。', key: '验证码不是普通数字。' }
+            ]},
+            { id: 'u6l28', title: '第28课 数字版权要保护', level: '课程节点', desc: '理解数字作品版权和保护措施。', key: '重点：网上能看到或下载，不代表可以随意使用。', tags: ['数字版权', '合理使用', '作品保护'], children: [
+              { id: 'u6l28a', title: '数字作品', level: '知识点', desc: '图片、音乐、视频、文章、网页作品等都可能受版权保护。', key: '做作品要选择可用素材或注明来源。' },
+              { id: 'u6l28b', title: '版权保护', level: '知识点', desc: '尊重原创，不盗用、不随意传播他人作品。', key: '版权意识也是网络责任。' }
+            ]},
+            { id: 'u6l2930', title: '第29-30课 网络安全与生态建设', level: '课程节点', desc: '认识自主可控、网络谣言、网络暴力和网络水军的应对措施。', key: '重点：判断信息要看来源、证据和时间；网络表达要真实、友善、合法。', tags: ['自主可控', '网络谣言', '网络暴力', '网络文明'], children: [
+              { id: 'u6l2930a', title: '自主可控', level: '知识点', desc: '核心技术和基础设施安全关系到国家网络安全。', key: '把技术发展和国家安全联系起来理解。' },
+              { id: 'u6l2930b', title: '网络谣言', level: '知识点', desc: '未经证实的信息可能造成误解和伤害。', key: '转发前先核对来源。' },
+              { id: 'u6l2930c', title: '网络文明', level: '知识点', desc: '不进行人身攻击，不曝光他人隐私，理性表达。', key: '隔着屏幕也要承担责任。' }
+            ]}
+          ]
+        }
+      ]
+    };
+
+    const byId = new Map();
+    const parent = new Map();
+
+    function walk(node, p = null) {
+      byId.set(node.id, node);
+      if (p) parent.set(node.id, p.id);
+      (node.children || []).forEach(child => walk(child, node));
+    }
+    walk(DATA);
+
+    const overview = document.getElementById('overviewMap');
+    const overviewView = document.getElementById('overviewView');
+    const focusView = document.getElementById('focusView');
+    const breadcrumb = document.getElementById('breadcrumb');
+    const focusCard = document.getElementById('focusCard');
+    const childrenTitle = document.getElementById('childrenTitle');
+    const childrenBox = document.getElementById('childrenBox');
+
+    function renderOverview() {
+      overview.innerHTML = `
+        <svg class="connector" viewBox="0 0 1500 930" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M750 465 C600 150 500 110 420 120" />
+          <path d="M750 465 C595 455 505 450 420 452" />
+          <path d="M750 465 C600 780 500 790 420 782" />
+          <path d="M750 465 C900 150 1000 110 1080 120" />
+          <path d="M750 465 C905 455 995 450 1080 452" />
+          <path d="M750 465 C900 780 1000 790 1080 782" />
+        </svg>
+        <div class="center-topic node" onclick="openNode('root')">
+          <strong>${DATA.title}</strong>
+          <span>${DATA.desc}</span>
+        </div>
+        ${DATA.children.map(unit => unitOverview(unit)).join('')}
+      `;
+    }
+
+    function unitOverview(unit) {
+      const lessons = unit.children.map(child => `<div class="mini-lesson"><em>${child.title.split(' ')[0]}</em><span>${child.title.replace(child.title.split(' ')[0] + ' ', '')}</span></div>`).join('');
+      return `<article class="unit-node node ${unit.side} ${unit.pos} ${unit.color}" onclick="openNode('${unit.id}')">
+        <div class="unit-title"><b>${unit.num}</b><div><h2>${unit.title}</h2><p>${unit.desc}</p></div></div>
+        <div class="unit-body">
+          <div class="mini-lessons">${lessons}</div>
+          <div class="key-line">${unit.tags.map(t => `<span>${t}</span>`).join('')}</div>
+          <div class="important"><strong>重点：</strong>${unit.key}</div>
+        </div>
+      </article>`;
+    }
+
+    function pathTo(id) {
+      const path = [];
+      let current = byId.get(id);
+      while (current) {
+        path.unshift(current);
+        const pid = parent.get(current.id);
+        current = pid ? byId.get(pid) : null;
+      }
+      return path;
+    }
+
+    function openNode(id) {
+      const node = byId.get(id);
+      if (!node) return;
+      overviewView.classList.add('hidden');
+      focusView.classList.remove('hidden');
+      renderFocus(node);
+    }
+
+    function renderFocus(node) {
+      const color = node.color || byId.get(parent.get(node.id))?.color || 'root-color';
+      focusCard.className = `focus-card ${color}`;
+      breadcrumb.innerHTML = pathTo(node.id).map((item, index, arr) => {
+        const label = index === arr.length - 1 ? item.title : item.title + ' ›';
+        return `<button onclick="openNode('${item.id}')">${label}</button>`;
+      }).join('');
+
+      focusCard.innerHTML = `
+        <div class="focus-head">
+          <span class="level">${node.level || '知识节点'}</span>
+          <h2>${node.title}</h2>
+          <p>${node.desc || ''}</p>
+        </div>
+        <div class="focus-body">
+          <h3>重点内容</h3>
+          <p class="important">${node.key || '理解本节点与上一层知识之间的关系。'}</p>
+          ${node.tags?.length ? `<div class="key-line">${node.tags.map(t => `<span>${t}</span>`).join('')}</div>` : ''}
+        </div>
+      `;
+
+      const children = node.children || [];
+      childrenTitle.textContent = children.length ? '下一阶段内容' : '已经到达最末级知识点';
+      childrenBox.className = children.length ? 'child-grid' : '';
+      childrenBox.innerHTML = children.length
+        ? children.map(child => childCard(child, color)).join('')
+        : `<ul class="leaf-list"><li>这个节点已经是具体知识点。你可以点击面包屑返回上一级，或点击“回到总图”重新查看整本书结构。</li><li><strong>回顾建议：</strong>把这个知识点和上一层单元重点连起来，用自己的话解释一遍。</li></ul>`;
+    }
+
+    function childCard(child, fallbackColor) {
+      const color = child.color || fallbackColor;
+      return `<article class="child-node ${color}" onclick="openNode('${child.id}')">
+        <h3>${child.num ? `<span>${child.num}</span>` : ''}${child.title}</h3>
+        <p>${child.desc || ''}</p>
+        ${child.key ? `<div class="important"><strong>重点：</strong>${child.key}</div>` : ''}
+      </article>`;
+    }
+
+    function showOverview() {
+      focusView.classList.add('hidden');
+      overviewView.classList.remove('hidden');
+    }
+
+    function backOne() {
+      if (focusView.classList.contains('hidden')) return;
+      const last = breadcrumb.querySelectorAll('button');
+      if (last.length <= 1) {
+        showOverview();
+        return;
+      }
+      const currentTitle = last[last.length - 2].getAttribute('onclick').match(/'([^']+)'/)[1];
+      openNode(currentTitle);
+    }
+
+    document.getElementById('overviewBtn').onclick = showOverview;
+    document.getElementById('backBtn').onclick = backOne;
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') backOne();
+    });
+
+    renderOverview();
+    window.openNode = openNode;
+  </script>
+</body>
+</html>
